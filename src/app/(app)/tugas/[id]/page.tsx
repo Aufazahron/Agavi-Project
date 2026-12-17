@@ -40,11 +40,7 @@ export default function TaskPage() {
               {revision.revisionDueDate && <p className="mt-2 font-semibold">Tenggat revisi: {fmtDateLong(revision.revisionDueDate)}</p>}
             </Note>
           )}
-          {t.status === "MENUNGGU_REVIEW" && !t.can.review && (
-            <Note tone="blue" title="Bukti berhasil dikirim untuk review">
-              Bukti akan diperiksa {t.reviewer?.name ?? "konsultan"}. Status ini belum berarti pekerjaan selesai atau ACC.
-            </Note>
-          )}
+          {t.status === "MENUNGGU_REVIEW" && !t.can.review && <Note tone="blue" title="Bukti terkirim, menunggu review" />}
           {t.status === "ACC" && (
             <Note title="Pekerjaan sudah ACC">
               {last?.reviewNote} {last?.reviewedByName && <span className="text-muted">— {last.reviewedByName}, {fmtDate(last.reviewedAt)}</span>}
@@ -55,11 +51,10 @@ export default function TaskPage() {
             <p className="text-sm whitespace-pre-line text-body">{t.instructions || "Tidak ada instruksi khusus."}</p>
             {t.sourceItem && (
               <p className="mt-3 text-xs text-muted">
-                Berasal dari temuan{" "}
+                Temuan{" "}
                 <Link href={`/gap-analysis/${t.sourceItem.assessment.id}/hasil`} className="text-brand hover:underline">
                   {t.sourceItem.assessment.code} / {t.sourceItem.code}
                 </Link>
-                {" "}— tinjau ulang apakah masih relevan dengan kondisi terkini.
               </p>
             )}
             {t.evidenceTypes.length > 0 && (
@@ -78,7 +73,7 @@ export default function TaskPage() {
           <HistoryCard task={t} />
         </div>
 
-        <Card title="Detail">
+        <Card title="Detail" className="xl:sticky xl:top-24 xl:self-start">
           <KeyValue
             items={[
               { label: "Prioritas", value: <PriorityBadge priority={t.priority} /> },
@@ -117,19 +112,20 @@ function SubmitCard({ task }: { task: Task }) {
     <Card title={isRevision ? "Unggah Perbaikan" : "Pengumpulan Bukti"}>
       {isRevision && prev && (
         <div className="mb-4">
-          <p className="mb-2 text-xs font-semibold text-muted uppercase">Dokumen versi sebelumnya (v{prev.version})</p>
+          <p className="mb-2 text-sm font-semibold text-body">Dokumen versi sebelumnya (v{prev.version})</p>
           <EvidenceList items={prev.evidences} />
         </div>
       )}
-      <EvidenceUploader target={{ kind: "task", id: task.id }} evidenceTypes={task.evidenceTypes} />
-      {task.draftEvidences.length > 0 && (
-        <div className="mt-4">
-          <p className="mb-2 text-xs font-semibold text-muted uppercase">Akan dikirim</p>
-          <EvidenceList items={task.draftEvidences} onRemove={remove} removingId={removingId} />
-        </div>
-      )}
+      <Field label="Upload Bukti" required>
+        <EvidenceUploader target={{ kind: "task", id: task.id }} evidenceTypes={task.evidenceTypes} />
+        {task.draftEvidences.length > 0 && (
+          <div className="mt-3">
+            <EvidenceList items={task.draftEvidences} onRemove={remove} removingId={removingId} />
+          </div>
+        )}
+      </Field>
       <div className="mt-4">
-        <Field label={isRevision ? "Catatan perubahan" : "Keterangan pekerjaan"} required hint="Jelaskan perubahan fasilitas atau tindakan yang telah dilakukan.">
+        <Field label={isRevision ? "Catatan perubahan" : "Keterangan pekerjaan"} required>
           <Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder={isRevision ? "Versi 2 telah dilengkapi jadwal pembersihan dan penanggung jawab." : "Jelaskan bukti yang dilampirkan..."} />
         </Field>
       </div>
@@ -142,7 +138,6 @@ function SubmitCard({ task }: { task: Task }) {
           {isRevision ? "Kirim Ulang untuk Review" : "Kirim untuk Review"}
         </Button>
       </div>
-      <p className="mt-3 text-xs text-muted">Setelah dikirim, status menjadi Menunggu Review. Tugas belum dihitung selesai sampai konsultan memberi ACC.</p>
     </Card>
   );
 }
@@ -189,11 +184,11 @@ function ReviewCard({ task }: { task: Task }) {
           ))}
         </div>
         <div className="mt-4 space-y-4">
-          <Field label="Catatan review" required hint={decision === "PERLU_REVISI" ? "Jelaskan dengan jelas apa yang harus diperbaiki." : "Tetap beri catatan/rekomendasi walau sudah sesuai."}>
+          <Field label="Catatan review" required>
             <Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
           </Field>
           {decision === "PERLU_REVISI" && (
-            <Field label="Tenggat revisi" required hint="Diisi manual sesuai urgensi data yang dibutuhkan.">
+            <Field label="Tenggat revisi" required>
               <Input type="date" value={due} onChange={(e) => setDue(e.target.value)} />
             </Field>
           )}

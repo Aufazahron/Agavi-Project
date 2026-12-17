@@ -73,7 +73,7 @@ export default function TemplateEditorPage() {
           <Note>{t.description}</Note>
         </div>
       )}
-      {!t.aspects.length && <Empty title="Belum ada aspek">Tambahkan aspek pemeriksaan, lalu isi item di dalamnya.</Empty>}
+      {!t.aspects.length && <Empty title="Belum ada aspek" />}
       <div className="space-y-4">
         {t.aspects.map((a) => (
           <Card

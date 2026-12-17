@@ -217,6 +217,7 @@ async function seedDemo() {
       templateId: haccpTpl.id,
       serviceId: haccpTpl.serviceId,
       consultantId: ka.id,
+      siteConsultants: { connect: [{ id: kb.id }] },
       method: "SITE_VISIT",
       status: "PENGISIAN",
       targetDate: daysFromNow(14),

@@ -6,7 +6,7 @@ import { useState } from "react";
 import { useMe } from "@/components/app-shell";
 import { AssessmentStatusBadge } from "@/components/status";
 import { useToast } from "@/components/toast";
-import { Button, DataList, Dialog, Empty, ErrorBox, Field, FilterChips, Input, Loading, Note, PageHeader, SearchInput, Select } from "@/components/ui";
+import { Button, Checkbox, DataList, Dialog, Empty, ErrorBox, Field, FilterChips, Input, Loading, PageHeader, SearchInput, Select } from "@/components/ui";
 import { METHOD_LABEL } from "@/lib/domain";
 import { fmtDate } from "@/lib/format";
 import { useM, useQ } from "@/lib/rpc-client";
@@ -24,17 +24,7 @@ export default function AssessmentsPage() {
 
   return (
     <>
-      <PageHeader
-        title={me.role === "ADMIN" ? "Gap Analysis" : "Gap Analysis Saya"}
-        subtitle={
-          isClient
-            ? "Daftar assessment yang ditugaskan AGAVI kepada perusahaan Anda."
-            : me.role === "KONSULTAN"
-              ? "Hanya assessment yang ditugaskan kepada akun Anda."
-              : "Atur penugasan assessment, konsultan, dan metode pemeriksaan."
-        }
-        actions={me.role === "ADMIN" && <Button icon={Plus} onClick={() => setAssign(true)}>Tugaskan Assessment</Button>}
-      />
+      <PageHeader title="Gap Analysis" actions={me.role === "ADMIN" && <Button icon={Plus} onClick={() => setAssign(true)}>Tugaskan Assessment</Button>} />
       <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         {!isClient && <SearchInput value={q} onChange={setQ} placeholder="Cari nama perusahaan atau kode GA..." />}
         <FilterChips
@@ -59,12 +49,24 @@ export default function AssessmentsPage() {
           rows={list.data ?? []}
           rowKey={(a) => a.id}
           rowHref={(a) => `/gap-analysis/${a.id}`}
-          empty={<Empty title="Belum ada Gap Analysis">{isClient ? "Assessment akan muncul setelah ditugaskan oleh Admin AGAVI." : undefined}</Empty>}
+          empty={<Empty title="Belum ada Gap Analysis" />}
           columns={[
             { header: "Kode", cell: (a) => <span className="font-semibold text-ink">{a.code}</span>, mobile: "title" },
             ...(isClient ? [] : [{ header: "Perusahaan", cell: (a: NonNullable<typeof list.data>[number]) => a.company.name }]),
             { header: "Layanan", cell: (a) => a.service.name },
-            ...(me.role === "ADMIN" ? [{ header: "Konsultan", cell: (a: NonNullable<typeof list.data>[number]) => a.consultant.name }] : []),
+            ...(me.role === "ADMIN"
+              ? [
+                  {
+                    header: "Konsultan",
+                    cell: (a: NonNullable<typeof list.data>[number]) => (
+                      <span>
+                        {a.consultant.name}
+                        {a.siteConsultants.length > 0 && <span className="block text-xs text-muted">Pengisi: {a.siteConsultants.map((c) => c.name).join(", ")}</span>}
+                      </span>
+                    ),
+                  },
+                ]
+              : []),
             { header: "Metode", cell: (a) => METHOD_LABEL[a.method] },
             {
               header: "Progres",
@@ -93,7 +95,9 @@ function AssignDialog({ open, onClose }: { open: boolean; onClose: () => void })
   const companies = useQ("companyList", {}, { enabled: open });
   const templates = useQ("templateList", { kind: "GAP", activeOnly: true }, { enabled: open });
   const consultants = useQ("consultantOptions", {}, { enabled: open });
-  const [f, setF] = useState({ companyId: "", templateId: "", consultantId: "", method: "REMOTE" as "REMOTE" | "SITE_VISIT", targetDate: "" });
+  const [f, setF] = useState({ companyId: "", templateId: "", consultantId: "", siteConsultantIds: [] as string[], method: "REMOTE" as "REMOTE" | "SITE_VISIT", targetDate: "" });
+  const site = f.method === "SITE_VISIT";
+  const fillers = (consultants.data ?? []).filter((c) => c.id !== f.consultantId);
   const m = useM("assessmentAssign", {
     onSuccess: (a) => {
       toast(`${a.code} ditugaskan. Client dan konsultan sudah diberi tahu.`);
@@ -112,13 +116,15 @@ function AssignDialog({ open, onClose }: { open: boolean; onClose: () => void })
           <Button variant="secondary" onClick={onClose}>
             Batal
           </Button>
-          <Button loading={m.isPending} onClick={() => m.mutate({ ...f, targetDate: f.targetDate || null })}>
+          <Button
+            loading={m.isPending}
+            onClick={() => m.mutate({ ...f, siteConsultantIds: site ? f.siteConsultantIds.filter((id) => id !== f.consultantId) : [], targetDate: f.targetDate || null })}
+          >
             Buat Penugasan
           </Button>
         </>
       }
     >
-      <p className="text-sm text-muted">Pilih perusahaan → template layanan → konsultan dan metode → aktifkan assessment.</p>
       <Field label="Perusahaan" required>
         <Select value={f.companyId} onChange={set("companyId")}>
           <option value="">Pilih perusahaan</option>
@@ -143,7 +149,13 @@ function AssignDialog({ open, onClose }: { open: boolean; onClose: () => void })
         </Select>
       </Field>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Konsultan" required>
+        <Field label="Metode Assessment" required>
+          <Select value={f.method} onChange={set("method")}>
+            <option value="REMOTE">Remote</option>
+            <option value="SITE_VISIT">Site Visit</option>
+          </Select>
+        </Field>
+        <Field label={site ? "Konsultan Reviewer" : "Konsultan"} required>
           <Select value={f.consultantId} onChange={set("consultantId")}>
             <option value="">Pilih konsultan</option>
             {consultants.data?.map((c) => (
@@ -153,17 +165,28 @@ function AssignDialog({ open, onClose }: { open: boolean; onClose: () => void })
             ))}
           </Select>
         </Field>
-        <Field label="Metode Assessment">
-          <Select value={f.method} onChange={set("method")}>
-            <option value="REMOTE">Remote</option>
-            <option value="SITE_VISIT">Site Visit</option>
-          </Select>
-        </Field>
       </div>
+      {site && (
+        <Field label="Konsultan Pengisi (Site Visit)" required>
+          {fillers.length ? (
+            <div className="grid gap-2 sm:grid-cols-2">
+              {fillers.map((c) => (
+                <Checkbox
+                  key={c.id}
+                  label={c.name}
+                  checked={f.siteConsultantIds.includes(c.id)}
+                  onChange={(v) => setF((x) => ({ ...x, siteConsultantIds: v ? [...x.siteConsultantIds, c.id] : x.siteConsultantIds.filter((y) => y !== c.id) }))}
+                />
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-danger">Site Visit membutuhkan minimal 2 konsultan aktif.</p>
+          )}
+        </Field>
+      )}
       <Field label="Target selesai">
         <Input type="date" value={f.targetDate} onChange={set("targetDate")} />
       </Field>
-      <Note tone="blue">Remote: client utama pengisi. Site Visit: konsultan juga dapat mengisi bukti. Keduanya memakai assessment yang sama.</Note>
       <ErrorBox error={m.error} />
     </Dialog>
   );

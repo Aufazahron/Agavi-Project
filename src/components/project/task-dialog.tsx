@@ -85,7 +85,7 @@ export function TaskDialog({ value, onClose, clients }: { value: TaskFormValue |
         <Textarea rows={3} value={f.instructions} onChange={(e) => setF({ ...f, instructions: e.target.value })} placeholder="Jelaskan apa yang perlu dibuat/diperbaiki dan bukti yang diharapkan." />
       </Field>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Prioritas" hint="Ditentukan konsultan.">
+        <Field label="Prioritas">
           <Select value={f.priority} onChange={(e) => setF({ ...f, priority: e.target.value as typeof f.priority })}>
             <option value="TINGGI">Tinggi</option>
             <option value="SEDANG">Sedang</option>

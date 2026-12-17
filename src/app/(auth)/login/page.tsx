@@ -27,9 +27,8 @@ export default function LoginPage() {
   }
 
   return (
-    <Card>
-      <h1 className="text-2xl font-bold text-ink">Masuk</h1>
-      <p className="mt-1 text-sm text-muted">Gunakan email yang didaftarkan oleh Admin AGAVI.</p>
+    <Card className="shadow-raise" bodyClassName="p-6 sm:p-8">
+      <h1 className="text-[26px] font-extrabold tracking-[-0.02em] text-ink">Masuk</h1>
       <form onSubmit={submit} className="mt-6 space-y-4">
         <Field label="Email" htmlFor="email">
           <Input id="email" type="email" autoComplete="email" inputMode="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -42,7 +41,7 @@ export default function LoginPage() {
           Masuk
         </Button>
       </form>
-      <p className="mt-5 text-xs text-muted">Lupa password atau belum menerima undangan? Hubungi Admin AGAVI untuk mengirim ulang tautan aktivasi.</p>
+      <p className="mt-5 text-xs text-muted">Lupa password? Hubungi Admin AGAVI.</p>
     </Card>
   );
 }

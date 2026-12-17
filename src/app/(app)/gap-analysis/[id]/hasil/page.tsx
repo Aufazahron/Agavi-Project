@@ -18,7 +18,7 @@ export default function AssessmentResultPage() {
   const [choice, setChoice] = useState<"LANJUT" | "TUNDA" | null>(null);
   const follow = useM("assessmentFollowUp", {
     onSuccess: () => {
-      toast(choice === "LANJUT" ? "Terima kasih. AGAVI akan menghubungi Anda untuk kesepakatan pendampingan." : "Pilihan menunda dicatat. Hasil GA tetap tersimpan sebagai arsip.");
+      toast(choice === "LANJUT" ? "Pilihan lanjut pendampingan tersimpan." : "Pilihan tunda pendampingan tersimpan.");
       setChoice(null);
     },
   });
@@ -68,7 +68,6 @@ export default function AssessmentResultPage() {
               <p className="text-xs text-danger">Temuan ditindaklanjuti</p>
             </div>
           </div>
-          <p className="mt-4 text-xs text-muted">Persentase kesiapan adalah ringkasan evaluasi saat ini, bukan peluang lulus sertifikasi.</p>
         </Card>
         <Card title="Kesiapan per Aspek">
           <ul className="space-y-4">
@@ -125,29 +124,21 @@ export default function AssessmentResultPage() {
       {me.role === "CLIENT" && a.status === "TERBIT" && (
         <Card className="no-print mt-5" title="Tindak Lanjut Hasil Gap Analysis">
           {a.followUp === "BELUM" ? (
-            <>
-              <p className="mb-4 text-sm text-muted">Setelah konsultasi hasil, perusahaan dapat mempertimbangkan layanan pendampingan.</p>
-              <div className="grid gap-3 md:grid-cols-2">
-                <button type="button" onClick={() => setChoice("LANJUT")} className="rounded-2xl border-2 border-line p-4 text-left hover:border-brand">
-                  <PlayCircle className="h-6 w-6 text-brand" />
-                  <p className="mt-2 font-semibold text-ink">Lanjut Pendampingan</p>
-                  <p className="mt-1 text-sm text-muted">Bersama konsultan AGAVI menindaklanjuti temuan GA melalui proyek dengan checklist, bukti, review, dan timeline.</p>
-                </button>
-                <button type="button" onClick={() => setChoice("TUNDA")} className="rounded-2xl border-2 border-line p-4 text-left hover:border-brand">
-                  <PauseCircle className="h-6 w-6 text-warn" />
-                  <p className="mt-2 font-semibold text-ink">Tunda Pendampingan</p>
-                  <p className="mt-1 text-sm text-muted">Perbaiki temuan secara mandiri dan hubungi AGAVI kembali bila ingin melanjutkan pendampingan.</p>
-                </button>
-              </div>
-            </>
+            <div className="grid gap-3 md:grid-cols-2">
+              <button type="button" onClick={() => setChoice("LANJUT")} className="flex items-center gap-3 rounded-xl border border-line-strong p-4 text-left shadow-card transition hover:border-brand hover:bg-brand-soft/30">
+                <PlayCircle className="h-6 w-6 shrink-0 text-brand" />
+                <span className="font-semibold text-ink">Lanjut Pendampingan</span>
+              </button>
+              <button type="button" onClick={() => setChoice("TUNDA")} className="flex items-center gap-3 rounded-xl border border-line-strong p-4 text-left shadow-card transition hover:border-brand hover:bg-brand-soft/30">
+                <PauseCircle className="h-6 w-6 shrink-0 text-warn" />
+                <span className="font-semibold text-ink">Tunda Pendampingan</span>
+              </button>
+            </div>
           ) : (
-            <Note tone={a.followUp === "LANJUT" ? "green" : "amber"} title={a.followUp === "LANJUT" ? "Anda memilih lanjut pendampingan" : "Pendampingan ditunda"}>
-              {a.followUp === "LANJUT"
-                ? a.projects.length
-                  ? `Proyek ${a.projects.map((p) => p.code).join(", ")} sudah dibuat.`
-                  : "AGAVI akan mengonfirmasi ruang lingkup dan kesepakatan layanan sebelum proyek dibuat."
-                : "Jika ada jeda waktu, checklist pendampingan berikutnya akan diverifikasi ulang terhadap kondisi terbaru. Hasil GA ini tetap tersimpan sebagai arsip."}
-            </Note>
+            <Note
+              tone={a.followUp === "LANJUT" ? "green" : "amber"}
+              title={a.followUp === "LANJUT" ? (a.projects.length ? `Lanjut pendampingan · ${a.projects.map((p) => p.code).join(", ")}` : "Lanjut pendampingan") : "Pendampingan ditunda"}
+            />
           )}
         </Card>
       )}
@@ -171,9 +162,9 @@ export default function AssessmentResultPage() {
           </Button>
         }
       >
-        <Note tone="blue" title="Keputusan tidak otomatis membuat proyek">
-          AGAVI perlu mengonfirmasi kesepakatan layanan pendampingan, ruang lingkup, dan ketentuan komersial sebelum proyek dibuat.
-        </Note>
+        <p className="text-sm">
+          {a.code} · {a.service.name}
+        </p>
         <ErrorBox error={follow.error} />
       </Dialog>
     </div>

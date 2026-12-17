@@ -2,15 +2,13 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { useMe } from "@/components/app-shell";
 import { useToast } from "@/components/toast";
-import { Badge, Button, Card, Checkbox, ErrorBox, Field, Input, Loading, Note, PageHeader, Select } from "@/components/ui";
+import { Badge, Button, Card, Checkbox, ErrorBox, Field, Input, Loading, PageHeader, Select } from "@/components/ui";
 import { answerCategory, parseAnswerOptions } from "@/lib/domain";
 import { addMonths, toDateInput } from "@/lib/format";
 import { useM, useQ } from "@/lib/rpc-client";
 
 export default function CreateProjectPage() {
-  const me = useMe();
   const router = useRouter();
   const params = useSearchParams();
   const toast = useToast();
@@ -19,7 +17,7 @@ export default function CreateProjectPage() {
     assessmentId: params.get("ga") ?? "",
     serviceId: "",
     name: "",
-    leadId: me.role === "KONSULTAN" ? me.id : "",
+    leadId: "",
     memberIds: [] as string[],
     startDate: toDateInput(new Date()),
     targetDate: "",
@@ -64,7 +62,7 @@ export default function CreateProjectPage() {
 
   return (
     <>
-      <PageHeader back={{ href: "/proyek", label: "Proyek Pendampingan" }} title="Buat Proyek Pendampingan" subtitle="Buat proyek hanya setelah layanan dan ruang lingkup disepakati dengan client." />
+      <PageHeader back={{ href: "/proyek", label: "Proyek Pendampingan" }} title="Buat Proyek Pendampingan" />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Card title="Identitas & Penugasan">
           <div className="space-y-4">
@@ -78,7 +76,7 @@ export default function CreateProjectPage() {
                 ))}
               </Select>
             </Field>
-            <Field label="Gap Analysis terkait" hint="Opsional. Temuan GA bisa dipakai sebagai checklist awal.">
+            <Field label="Gap Analysis terkait">
               <Select value={f.assessmentId} onChange={set("assessmentId")} disabled={!f.companyId}>
                 <option value="">Tanpa Gap Analysis</option>
                 {o.assessments.map((a) => (
@@ -124,15 +122,15 @@ export default function CreateProjectPage() {
               <Field label="Tanggal Mulai" required>
                 <Input type="date" value={f.startDate} onChange={(e) => { const v = e.target.value; setF((x) => ({ ...x, startDate: v, targetDate: suggestTarget(x.serviceId, v, x.targetDate) })); }} />
               </Field>
-              <Field label="Target Selesai" required hint="Tanggal yang disepakati.">
+              <Field label="Target Selesai" required>
                 <Input type="date" value={f.targetDate} onChange={set("targetDate")} />
               </Field>
             </div>
           </div>
         </Card>
-        <Card title="Checklist Awal">
+        <Card title="Checklist Awal" className="lg:self-start">
           <div className="space-y-4">
-            <Field label="Template pendampingan" hint="Opsional. Tugas dari template disalin ke proyek dan bisa diubah per client.">
+            <Field label="Template pendampingan">
               <Select value={f.templateId} onChange={set("templateId")}>
                 <option value="">Tanpa template</option>
                 {templates.map((t) => (
@@ -166,10 +164,6 @@ export default function CreateProjectPage() {
                 )}
               </div>
             )}
-            <Note title="Baseline checklist">
-              Gunakan temuan GA sebagai awal, lalu tinjau ulang kondisi terbaru client. Bila client sempat menunda dan memperbaiki mandiri, sesuaikan tugas di halaman proyek. Hasil GA lama tetap tersimpan
-              sebagai arsip.
-            </Note>
           </div>
         </Card>
       </div>

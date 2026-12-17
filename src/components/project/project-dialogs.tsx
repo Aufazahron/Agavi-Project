@@ -41,7 +41,6 @@ function TargetDialog({ project, open, onClose }: { project: P; open: boolean; o
         </Button>
       }
     >
-      <Note tone="amber">Target selesai diubah oleh Admin berdasarkan persetujuan Client dan Konsultan. Client dan tim konsultan akan menerima notifikasi.</Note>
       <Field label="Target selesai baru" required>
         <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
       </Field>
@@ -77,7 +76,7 @@ function StatusDialog({ project, open, onClose }: { project: P; open: boolean; o
     >
       {options.length ? (
         <>
-          {!project.can.admin && <Note tone="blue">Perubahan status tidak langsung berlaku; Admin perlu memberi ACC terlebih dahulu.</Note>}
+          {!project.can.admin && <Note tone="blue" title="Memerlukan ACC Admin" />}
           <Field label={`Status saat ini: ${PROJECT_STATUS_LABEL[project.status]}. Ubah menjadi`}>
             <Select value={to} onChange={(e) => setTo(e.target.value as typeof to)}>
               {options.map((s) => (

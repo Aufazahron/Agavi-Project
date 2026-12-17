@@ -123,12 +123,13 @@ model User {
   companyId     String?
   company       Company?   @relation(fields: [companyId], references: [id])
 
-  sessions      Session[]
-  accounts      Account[]
-  invites       InviteToken[]
-  memberships   ProjectMember[]
-  assessments   Assessment[]   @relation("AssessmentConsultant")
-  notifications Notification[]
+  sessions        Session[]
+  accounts        Account[]
+  invites         InviteToken[]
+  memberships     ProjectMember[]
+  assessments     Assessment[]    @relation("AssessmentConsultant")
+  siteAssessments Assessment[]    @relation("AssessmentSiteConsultant")
+  notifications   Notification[]
 
   @@map("user")
 }
@@ -284,26 +285,29 @@ model TemplateItem {
 // ---------- Fase A: Gap Analysis ----------
 
 model Assessment {
-  id            String           @id @default(cuid())
-  code          String           @unique
-  companyId     String
-  company       Company          @relation(fields: [companyId], references: [id])
-  templateId    String
-  template      Template         @relation(fields: [templateId], references: [id])
-  serviceId     String
-  service       Service          @relation(fields: [serviceId], references: [id])
-  consultantId  String
-  consultant    User             @relation("AssessmentConsultant", fields: [consultantId], references: [id])
-  method        AssessmentMethod @default(REMOTE)
-  status        AssessmentStatus @default(PENGISIAN)
-  targetDate    DateTime?
-  answerOptions Json
-  submittedAt   DateTime?
-  publishedAt   DateTime?
-  summary       String?
-  followUp      FollowUp         @default(BELUM)
-  createdById   String
-  createdAt     DateTime         @default(now())
+  id              String           @id @default(cuid())
+  code            String           @unique
+  companyId       String
+  company         Company          @relation(fields: [companyId], references: [id])
+  templateId      String
+  template        Template         @relation(fields: [templateId], references: [id])
+  serviceId       String
+  service         Service          @relation(fields: [serviceId], references: [id])
+  /// Konsultan reviewer: menilai item dan menerbitkan hasil.
+  consultantId    String
+  consultant      User             @relation("AssessmentConsultant", fields: [consultantId], references: [id])
+  /// Site Visit: konsultan pengisi checklist, selalu berbeda dari reviewer.
+  siteConsultants User[]           @relation("AssessmentSiteConsultant")
+  method          AssessmentMethod @default(REMOTE)
+  status          AssessmentStatus @default(PENGISIAN)
+  targetDate      DateTime?
+  answerOptions   Json
+  submittedAt     DateTime?
+  publishedAt     DateTime?
+  summary         String?
+  followUp        FollowUp         @default(BELUM)
+  createdById     String
+  createdAt       DateTime         @default(now())
 
   items    AssessmentItem[]
   projects Project[]

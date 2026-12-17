@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { loadProjectAsLead } from "@/server/access";
-import { assertCanEditItem, assertCanEditTaskDraft } from "@/server/guards";
+import { assertCanEditItem, assertCanEditTaskDraft, refreshItemFilled } from "@/server/guards";
 import { AppError, badRequest, requireUser } from "@/server/session";
 import { extOf, maxBytesFor, resolveMime, saveStream } from "@/server/storage";
 
@@ -39,6 +39,8 @@ export async function PUT(req: NextRequest) {
     });
     if (kind === "task") {
       await db.task.updateMany({ where: { id, status: "BELUM_DIKIRIM" }, data: { status: "DRAFT" } });
+    } else if (kind === "item") {
+      await refreshItemFilled(id);
     }
     return NextResponse.json({ data: { id: evidence.id, name: evidence.name, size, mime } });
   } catch (err) {

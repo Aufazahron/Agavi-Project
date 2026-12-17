@@ -36,10 +36,12 @@ export async function loadProjectAsLead(user: CurrentUser, projectId: string) {
 export async function loadAssessmentFor(user: CurrentUser, assessmentId: string) {
   const assessment = await db.assessment.findUnique({
     where: { id: assessmentId },
-    include: { company: true, service: true, consultant: { select: { id: true, name: true } } },
+    include: { company: true, service: true, consultant: { select: { id: true, name: true } }, siteConsultants: { select: { id: true, name: true } } },
   });
   if (!assessment) throw notFound("Gap Analysis tidak ditemukan.");
-  if (user.role === "KONSULTAN" && assessment.consultantId !== user.id) throw forbidden("Gap Analysis ini tidak ditugaskan kepada Anda.");
+  if (user.role === "KONSULTAN" && assessment.consultantId !== user.id && !assessment.siteConsultants.some((c) => c.id === user.id)) {
+    throw forbidden("Gap Analysis ini tidak ditugaskan kepada Anda.");
+  }
   if (user.role === "CLIENT" && assessment.companyId !== user.companyId) throw forbidden();
   return assessment;
 }
@@ -53,8 +55,23 @@ export function projectScope(user: CurrentUser) {
 
 export function assessmentScope(user: CurrentUser) {
   if (user.role === "ADMIN") return {};
-  if (user.role === "KONSULTAN") return { consultantId: user.id };
+  if (user.role === "KONSULTAN") return { OR: [{ consultantId: user.id }, { siteConsultants: { some: { id: user.id } } }] };
   return { companyId: user.companyId ?? "__none__", status: { not: "DRAFT" as const } };
+}
+
+/**
+ * Pengisi Gap Analysis: client untuk metode Remote, konsultan pengisi untuk Site Visit.
+ * Reviewer tidak pernah mengisi checklist yang ia nilai sendiri.
+ */
+export function canFillAssessment(user: CurrentUser, a: { method: string; siteConsultants: { id: string }[] }) {
+  if (a.method === "SITE_VISIT") return user.role === "KONSULTAN" && a.siteConsultants.some((c) => c.id === user.id);
+  return user.role === "CLIENT";
+}
+
+/** Remote: keterangan dan bukti wajib. Site Visit: kesesuaian dan keterangan wajib. */
+export function isItemFilled(method: string, item: { answer: string | null; note: string | null }, evidenceCount: number) {
+  if (!item.note?.trim()) return false;
+  return method === "SITE_VISIT" ? !!item.answer : evidenceCount > 0;
 }
 
 /** Cek akses ke file bukti (evidence) berdasarkan tugas/item tempatnya berada. */

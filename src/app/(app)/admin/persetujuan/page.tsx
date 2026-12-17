@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ApprovalStatusBadge } from "@/components/status";
-import { DataList, Empty, ErrorBox, FilterChips, Loading, Note, PageHeader } from "@/components/ui";
+import { DataList, Empty, ErrorBox, FilterChips, Loading, PageHeader } from "@/components/ui";
 import { APPROVAL_TYPE_LABEL } from "@/lib/domain";
 import { fmtDate } from "@/lib/format";
 import { useQ } from "@/lib/rpc-client";
@@ -12,7 +12,7 @@ export default function ApprovalsPage() {
   const q = useQ("approvalList", { status: status || undefined });
   return (
     <>
-      <PageHeader title="Persetujuan Proyek" subtitle="Tinjau usulan perubahan status dan permintaan penutupan proyek." />
+      <PageHeader title="Persetujuan Proyek" />
       <div className="mb-4">
         <FilterChips
           value={status}
@@ -45,9 +45,6 @@ export default function ApprovalsPage() {
           ]}
         />
       )}
-      <div className="mt-5">
-        <Note>Penutupan proyek dan perubahan status oleh konsultan memerlukan persetujuan Admin. Target selesai diubah langsung oleh Admin dari halaman proyek.</Note>
-      </div>
     </>
   );
 }

@@ -19,7 +19,6 @@ export default function ProfilePage() {
     <>
       <PageHeader
         title="Profil Perusahaan"
-        subtitle={`Informasi ${c.name} yang dapat dilihat dan dikelola oleh PIC.`}
         actions={
           <Button icon={Pencil} onClick={() => setEditing(true)}>
             Edit Profil
@@ -49,7 +48,11 @@ export default function ProfilePage() {
               </li>
             ))}
           </ul>
-          {c.facilityNote && <p className="mt-3 text-sm text-muted">Fasilitas: {c.facilityNote}</p>}
+          {c.facilityNote && (
+            <p className="mt-3 text-sm">
+              <span className="font-medium text-ink">Fasilitas:</span> {c.facilityNote}
+            </p>
+          )}
         </Card>
       </div>
     </>
@@ -76,12 +79,10 @@ function ProfileForm({ company, onDone, first }: { company: NonNullable<ReturnTy
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setF((x) => ({ ...x, [k]: e.target.value }));
   return (
     <>
-      <PageHeader title="Edit Profil Perusahaan" subtitle="Periksa data awal dari AGAVI dan lengkapi profil sebelum mengisi assessment." />
+      <PageHeader title={first ? "Lengkapi Profil Perusahaan" : "Edit Profil Perusahaan"} />
       {first && (
         <div className="mb-5">
-          <Note tone="amber" title="Lengkapi profil terlebih dahulu">
-            Data awal sudah diisi AGAVI. Lengkapi NIB, skala usaha, dan ruang lingkup kegiatan supaya checklist Gap Analysis bisa diisi.
-          </Note>
+          <Note tone="amber" title="Lengkapi NIB, skala usaha, dan ruang lingkup kegiatan sebelum mengisi Gap Analysis." />
         </div>
       )}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -112,8 +113,7 @@ function ProfileForm({ company, onDone, first }: { company: NonNullable<ReturnTy
             </Field>
           </div>
         </Card>
-        <Card title="Aktivitas operasional yang dilakukan">
-          <p className="mb-3 text-sm text-muted">Pilih ruang lingkup proses yang akan dinilai.</p>
+        <Card title="Ruang Lingkup Kegiatan">
           <div className="grid gap-2">
             {SCOPE_OPTIONS.map((s) => (
               <Checkbox key={s} label={s} checked={f.scopes.includes(s)} onChange={(v) => setF((x) => ({ ...x, scopes: v ? [...x.scopes, s] : x.scopes.filter((y) => y !== s) }))} />

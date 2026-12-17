@@ -75,7 +75,7 @@ export function CompanyDialog({ open, onClose, company }: { open: boolean; onClo
         <Field label="Alamat / Lokasi Fasilitas">
           <Input value={f.address} onChange={set("address")} />
         </Field>
-        <Field label="NIB" hint="Boleh dilengkapi client.">
+        <Field label="NIB">
           <Input value={f.nib} onChange={set("nib")} inputMode="numeric" />
         </Field>
         <Field label="Skala Usaha">
@@ -87,7 +87,7 @@ export function CompanyDialog({ open, onClose, company }: { open: boolean; onClo
           </Select>
         </Field>
       </div>
-      <Field label="Ruang Lingkup Kegiatan" hint="Aktivitas operasional yang akan dinilai.">
+      <Field label="Ruang Lingkup Kegiatan">
         <div className="grid gap-2 sm:grid-cols-2">
           {SCOPE_OPTIONS.map((s) => (
             <Checkbox key={s} label={s} checked={f.scopes.includes(s)} onChange={(v) => setF((x) => ({ ...x, scopes: v ? [...x.scopes, s] : x.scopes.filter((y) => y !== s) }))} />

@@ -15,17 +15,17 @@ export default function ReviewQueuePage() {
   const q = useQ("reviewQueue", { status });
   return (
     <>
-      <PageHeader title="Review Pekerjaan Client" subtitle="Review bukti tugas pendampingan; ACC dan Perlu Revisi berbeda dari hasil Gap Analysis." />
+      <PageHeader title="Review Pekerjaan Client" />
       <div className="mb-5 grid grid-cols-3 gap-3">
         {(
           [
-            ["MENUNGGU_REVIEW", "Menunggu Review", "Bukti terbaru", "info"],
-            ["PERLU_REVISI", "Perlu Revisi", "Client memperbaiki", "warn"],
-            ["ACC", "Sudah ACC", "Tugas selesai", "brand"],
+            ["MENUNGGU_REVIEW", "Menunggu Review"],
+            ["PERLU_REVISI", "Perlu Revisi"],
+            ["ACC", "Sudah ACC"],
           ] as const
-        ).map(([s, label, hint, accent]) => (
-          <button key={s} type="button" onClick={() => setStatus(s)} className={`rounded-2xl text-left ${status === s ? "ring-2 ring-brand" : ""}`}>
-            <StatCard label={label} value={String(q.data?.counts[s] ?? 0).padStart(2, "0")} hint={hint} accent={accent} />
+        ).map(([s, label]) => (
+          <button key={s} type="button" onClick={() => setStatus(s)} className={`rounded-xl text-left ${status === s ? "ring-2 ring-brand" : ""}`}>
+            <StatCard label={label} value={q.data?.counts[s] ?? 0} />
           </button>
         ))}
       </div>

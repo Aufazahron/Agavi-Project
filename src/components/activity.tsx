@@ -24,10 +24,10 @@ export function ActivityTimeline({ filter, limit, compact }: { filter: RpcInput<
   const rows = q.data ?? [];
   if (!rows.length) return <Empty title="Belum ada aktivitas" />;
   return (
-    <ol className="relative space-y-4 border-l-2 border-line pl-5">
+    <ol className="relative ml-1.5 space-y-5 border-l-2 border-brand-soft pl-6">
       {rows.map((r) => (
         <li key={r.id} className="relative">
-          <span className="absolute top-1.5 -left-[27px] h-3 w-3 rounded-full border-2 border-white bg-brand" />
+          <span className="absolute top-1 -left-[31px] h-3 w-3 rounded-full bg-brand ring-4 ring-brand-soft" />
           <p className="text-sm text-ink">
             {r.ref && <span className="mr-1.5 font-semibold">{r.ref}</span>}
             {r.action}

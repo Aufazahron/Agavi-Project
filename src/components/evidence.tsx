@@ -164,7 +164,7 @@ export function EvidenceUploader({ target, evidenceTypes = [], allowLink = true 
   return (
     <div className="@container space-y-3">
       <div
-        className="rounded-2xl border-2 border-dashed border-brand/25 bg-brand-soft/40 p-4 text-center sm:p-6"
+        className="rounded-xl border border-dashed border-brand/35 bg-brand-soft/35 p-4 text-center transition-colors hover:bg-brand-soft/60 sm:p-6"
         onDragOver={(e) => e.preventDefault()}
         onDrop={(e) => {
           e.preventDefault();
@@ -173,7 +173,6 @@ export function EvidenceUploader({ target, evidenceTypes = [], allowLink = true 
       >
         <Paperclip className="mx-auto h-6 w-6 text-brand" />
         <p className="mt-2 text-sm font-semibold text-ink">Tambah bukti: {typeHint}</p>
-        <p className="mt-0.5 text-xs text-muted">Bisa pilih beberapa file sekaligus. Foto & video dari HP langsung diterima tanpa ubah format.</p>
         <div className="mt-4 flex flex-col justify-center gap-2 @md:flex-row @md:flex-wrap">
           <Button variant="primary" icon={Upload} onClick={() => fileRef.current?.click()}>
             Pilih File

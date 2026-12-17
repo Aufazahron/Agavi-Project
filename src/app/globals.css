@@ -2,31 +2,58 @@
 
 /* Design token dari Figma AGAVI */
 @theme {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 
-  --color-ink: #17352b;
-  --color-body: #2f4a40;
-  --color-muted: #6b7f77;
-  --color-line: #e3eae6;
-  --color-canvas: #f4f7f5;
+  --color-ink: #142e25;
+  --color-body: #34493f;
+  --color-muted: #6a7c74;
+  --color-line: #e2e8e4;
+  --color-line-strong: #d3ddd7;
+  --color-canvas: #f6f7f4;
   --color-panel: #ffffff;
 
-  --color-sidebar: #1b3a2f;
-  --color-sidebar-active: #2a4f42;
-  --color-sidebar-text: #c9d8d1;
+  --color-sidebar: #18352a;
+  --color-sidebar-active: #24493b;
+  --color-sidebar-text: #bcd0c6;
 
   --color-brand: #1e7a5a;
   --color-brand-dark: #17664a;
-  --color-brand-soft: #e6f4ec;
-  --color-brand-text: #1e6b47;
+  --color-brand-soft: #e7f3ec;
+  --color-brand-text: #1a6343;
+  --color-leaf: #7fd6ac;
 
-  --color-warn: #9a5b13;
-  --color-warn-soft: #fff1df;
+  --color-warn: #93560f;
+  --color-warn-soft: #fdf1e1;
   --color-danger: #b42318;
-  --color-danger-soft: #fdecea;
-  --color-info: #2b6a9a;
-  --color-info-soft: #e8f1f8;
-  --color-neutral-soft: #edf1ef;
+  --color-danger-soft: #fceceb;
+  --color-info: #2b6390;
+  --color-info-soft: #e9f1f8;
+  --color-neutral-soft: #eef1ef;
+
+  --shadow-card: 0 1px 2px rgb(20 46 37 / 0.05);
+  --shadow-raise: 0 1px 2px rgb(20 46 37 / 0.04), 0 8px 20px -10px rgb(20 46 37 / 0.18);
+  --shadow-pop: 0 24px 48px -16px rgb(20 46 37 / 0.28);
+
+  --animate-fade-in: fade-in 160ms ease-out;
+  --animate-pop-in: pop-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-page-in: page-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+  }
+  @keyframes page-in {
+    from {
+      opacity: 0;
+    }
+  }
 }
 
 html {
@@ -37,6 +64,12 @@ body {
   background: var(--color-canvas);
   color: var(--color-body);
   font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-brand-soft);
+  color: var(--color-ink);
 }
 
 /* Tampilan cetak (laporan hasil Gap Analysis) */

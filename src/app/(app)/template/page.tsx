@@ -3,7 +3,7 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { TemplateMetaDialog } from "@/components/template-meta-dialog";
-import { Badge, Button, DataList, ErrorBox, FilterChips, Loading, Note, PageHeader } from "@/components/ui";
+import { Badge, Button, DataList, ErrorBox, FilterChips, Loading, PageHeader } from "@/components/ui";
 import { TEMPLATE_KIND_LABEL, TEMPLATE_STATUS_LABEL } from "@/lib/domain";
 import { useQ } from "@/lib/rpc-client";
 
@@ -13,7 +13,7 @@ export default function TemplatesPage() {
   const list = useQ("templateList", { kind: kind || undefined });
   return (
     <>
-      <PageHeader title="Template Checklist" subtitle="Kelola master checklist layanan dan aspek pemeriksaan." actions={<Button icon={Plus} onClick={() => setOpen(true)}>Template Baru</Button>} />
+      <PageHeader title="Template Checklist" actions={<Button icon={Plus} onClick={() => setOpen(true)}>Template Baru</Button>} />
       <div className="mb-4">
         <FilterChips
           value={kind}
@@ -45,12 +45,6 @@ export default function TemplatesPage() {
           ]}
         />
       )}
-      <div className="mt-5">
-        <Note title="Catatan pengelolaan">
-          Checklist yang diberikan kepada tiap client adalah salinan template, sehingga bisa ditambah sesuai kondisi perusahaan tanpa mengubah master aslinya. Template pendampingan berstatus
-          Draf masih perlu divalidasi konsultan AGAVI.
-        </Note>
-      </div>
       <TemplateMetaDialog open={open} onClose={() => setOpen(false)} />
     </>
   );

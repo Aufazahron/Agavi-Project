@@ -4,7 +4,7 @@ import { db, nextCode } from "@/lib/db";
 import { computeProgress, deadlineTone, EVIDENCE_TYPES, PRIORITY_ORDER, PROJECT_STATUS_LABEL, STATUS_TRANSITIONS } from "@/lib/domain";
 import type { Prisma } from "@/generated/prisma/client";
 import { loadProjectAsLead, loadProjectAsStaff, loadProjectFor, projectScope } from "../access";
-import { assertCanEditItem, assertCanEditTaskDraft } from "../guards";
+import { assertCanEditItem, assertCanEditTaskDraft, refreshItemFilled } from "../guards";
 import { adminIds, companyClientIds, logActivity, notifyUsers, projectMemberIds } from "../notify";
 import { mutation, query } from "../rpc";
 import { assertRole, badRequest, notFound } from "../session";
@@ -98,7 +98,7 @@ export const projectDetail = query(z.object({ id: z.string() }), async ({ user }
 // ---------- Membuat proyek ----------
 
 export const projectFormOptions = query(z.object({ companyId: z.string().optional() }), async ({ user }, { companyId }) => {
-  assertRole(user, "ADMIN", "KONSULTAN");
+  assertRole(user, "ADMIN");
   const [companies, services, consultants, templates] = await Promise.all([
     db.company.findMany({ where: { active: true }, select: { id: true, name: true, code: true }, orderBy: { name: "asc" } }),
     db.service.findMany({ where: { active: true }, orderBy: { code: "asc" } }),
@@ -138,11 +138,11 @@ export const projectCreate = mutation(
     findingItemIds: z.array(z.string()).default([]),
   }),
   async ({ user }, input) => {
-    assertRole(user, "ADMIN", "KONSULTAN");
+    assertRole(user, "ADMIN");
     const start = new Date(input.startDate);
     const target = new Date(input.targetDate);
     if (target < start) throw badRequest("Target selesai harus setelah tanggal mulai.");
-    const members = [...new Set([input.leadId, ...input.memberIds, ...(user.role === "KONSULTAN" ? [user.id] : [])])];
+    const members = [...new Set([input.leadId, ...input.memberIds])];
 
     const tasks: Omit<Prisma.TaskCreateManyProjectInput, "code" | "order">[] = [];
     if (input.templateId) {
@@ -467,6 +467,7 @@ export const evidenceAddLink = mutation(
       },
     });
     if (target === "task") await db.task.updateMany({ where: { id, status: "BELUM_DIKIRIM" }, data: { status: "DRAFT" } });
+    else await refreshItemFilled(id);
     return ev;
   },
 );
@@ -477,6 +478,7 @@ export const evidenceRemoveDraft = mutation(z.object({ id: z.string() }), async 
   if (ev.draftTaskId) await assertCanEditTaskDraft(user, ev.draftTaskId);
   if (ev.draftItemId) await assertCanEditItem(user, ev.draftItemId);
   await db.evidence.delete({ where: { id } });
+  if (ev.draftItemId) await refreshItemFilled(ev.draftItemId);
   if (ev.storageKey) {
     const { removeFile } = await import("../storage");
     await removeFile(ev.storageKey);

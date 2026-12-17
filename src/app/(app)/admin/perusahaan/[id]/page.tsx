@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { Pencil, UserPlus } from "lucide-react";
-import { ActivityTimeline } from "@/components/activity";
 import { CompanyDialog } from "@/components/admin/company-dialog";
 import { UserDialog } from "@/components/admin/user-dialog";
 import { AssessmentStatusBadge, ProjectStatusBadge, UserStatusBadge } from "@/components/status";
@@ -68,7 +67,7 @@ export default function CompanyDetailPage() {
               ))}
             </ul>
           ) : (
-            <Empty title="Belum ada akun PIC">Buat akun agar client bisa masuk dan mengisi Gap Analysis.</Empty>
+            <Empty title="Belum ada akun PIC" />
           )}
         </Card>
         <IntakeCard companyId={c.id} intake={(c.intake as Record<string, string> | null) ?? {}} />
@@ -103,29 +102,26 @@ export default function CompanyDetailPage() {
           )}
         </Card>
       </div>
-      <Card title="Riwayat Aktivitas" className="mt-5">
-        <ActivityTimeline filter={{ companyId: c.id }} limit={30} />
-      </Card>
       <CompanyDialog open={edit} onClose={() => setEdit(false)} company={c} />
       <UserDialog open={addUser} onClose={() => setAddUser(false)} preset={{ role: "CLIENT", companyId: c.id, name: c.picName ?? "", email: c.picEmail ?? "", phone: c.picPhone ?? "" }} />
     </>
   );
 }
 
-/** Jawaban form chat awal (pertanyaan per layanan dari Excel AGAVI). */
+/** Detail pendaftaran: jawaban pertanyaan awal per layanan (dari Excel AGAVI). */
 function IntakeCard({ companyId, intake }: { companyId: string; intake: Record<string, string> }) {
   const toast = useToast();
   const services = useQ("serviceList", {});
   const [svc, setSvc] = useState("");
   const [answers, setAnswers] = useSyncedState<Record<string, string>>(() => intake, JSON.stringify(intake));
-  const save = useM("companySave", { onSuccess: () => toast("Jawaban form chat disimpan.") });
+  const save = useM("companySave", { onSuccess: () => toast("Detail pendaftaran disimpan.") });
   const detail = useQ("companyDetail", { id: companyId });
   const questions = services.data?.find((s) => s.id === svc)?.intakeQuestions ?? [];
   const filled = Object.entries(intake).filter(([, v]) => v);
 
   return (
-    <Card title="Form Chat Awal">
-      <Field label="Pertanyaan untuk layanan" hint="Pertanyaan diambil dari daftar Form Chat AGAVI per layanan.">
+    <Card title="Detail Pendaftaran">
+      <Field label="Layanan">
         <Select value={svc} onChange={(e) => setSvc(e.target.value)}>
           <option value="">Pilih layanan</option>
           {services.data?.map((s) => (
@@ -163,7 +159,7 @@ function IntakeCard({ companyId, intake }: { companyId: string; intake: Record<s
           ))}
         </dl>
       ) : (
-        <p className="mt-4 text-sm text-muted">Belum ada jawaban. Pilih layanan untuk mengisi.</p>
+        <p className="mt-4 text-sm text-muted">Belum ada data.</p>
       )}
     </Card>
   );

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { db, nextCode } from "@/lib/db";
 import { computeProgress, PROJECT_STATUS_LABEL } from "@/lib/domain";
 import type { ProjectStatus } from "@/generated/prisma/enums";
-import { loadProjectAsLead, loadProjectFor, projectScope } from "../access";
+import { assessmentScope, loadProjectAsLead, loadProjectFor, projectScope } from "../access";
 import { adminIds, companyClientIds, logActivity, notifyUsers, projectMemberIds } from "../notify";
 import { mutation, query } from "../rpc";
 import { assertRole, badRequest, forbidden, notFound } from "../session";
@@ -26,7 +26,7 @@ export const reportList = query(z.object({ kind: z.enum(["GAP", "PENDAMPINGAN"])
       ? []
       : db.assessment.findMany({
           where: {
-            ...(user.role === "KONSULTAN" ? { consultantId: user.id } : user.role === "CLIENT" ? { companyId: user.companyId ?? "_" } : {}),
+            ...(user.role === "KONSULTAN" ? assessmentScope(user) : user.role === "CLIENT" ? { companyId: user.companyId ?? "_" } : {}),
             status: { in: user.role === "CLIENT" ? ["TERBIT"] : ["SELESAI_DITINJAU", "TERBIT"] },
           },
           include: { company: { select: { name: true } }, service: { select: { name: true } } },
@@ -273,7 +273,7 @@ export const activityList = query(
     } else if (user.role === "KONSULTAN") {
       const [projects, assessments] = await Promise.all([
         db.project.findMany({ where: projectScope(user), select: { id: true } }),
-        db.assessment.findMany({ where: { consultantId: user.id }, select: { id: true } }),
+        db.assessment.findMany({ where: assessmentScope(user), select: { id: true } }),
       ]);
       where = { OR: [{ projectId: { in: projects.map((p) => p.id) } }, { assessmentId: { in: assessments.map((a) => a.id) } }] };
     } else {
@@ -303,7 +303,7 @@ export const dashboard = query(z.object({}), async ({ user }) => {
   }
   if (user.role === "KONSULTAN") {
     const [gaActive, gaReview, projects, leadCount, review, revisi] = await Promise.all([
-      db.assessment.count({ where: { consultantId: user.id, status: { not: "TERBIT" } } }),
+      db.assessment.count({ where: { ...assessmentScope(user), status: { not: "TERBIT" } } }),
       db.assessment.count({ where: { consultantId: user.id, status: "MENUNGGU_REVIEW" } }),
       db.project.count({ where: { ...projectScope(user), status: { not: "SELESAI" } } }),
       db.projectMember.count({ where: { userId: user.id, isLead: true, project: { status: { not: "SELESAI" } } } }),
@@ -318,7 +318,7 @@ export const dashboard = query(z.object({}), async ({ user }) => {
     db.assessment.findMany({ where: { companyId: user.companyId, status: { not: "DRAFT" } }, select: { id: true, code: true, status: true, service: { select: { name: true } } }, orderBy: { createdAt: "desc" } }),
     db.project.findMany({
       where: { companyId: user.companyId },
-      include: { service: true, members: { where: { isLead: true }, include: { user: { select: { name: true } } } }, tasks: { select: { status: true, applicable: true } } },
+      include: { service: true, members: { where: { isLead: true }, include: { user: { select: { name: true } } } }, tasks: { select: { status: true, applicable: true, priority: true } } },
       orderBy: { createdAt: "desc" },
     }),
   ]);
@@ -334,7 +334,8 @@ export const dashboard = query(z.object({}), async ({ user }) => {
     .slice(0, 8);
   const actionableGa = gaPublished.filter((g) => g.status === "PENGISIAN" || g.status === "PERLU_KLARIFIKASI");
   const reportPending = await db.finalReport.findMany({ where: { project: { companyId: user.companyId }, status: "MENUNGGU_KLIEN" }, include: { project: { select: { id: true, code: true } } } });
-  const main = active[0];
+  const urgent = (p: (typeof active)[number]) => p.tasks.filter((t) => t.applicable && t.priority === "TINGGI" && t.status !== "ACC").length;
+  const main = [...active].sort((a, b) => urgent(b) - urgent(a) || a.targetDate.getTime() - b.targetDate.getTime())[0];
   return {
     role: "CLIENT" as const,
     profileComplete: !!company?.profileCompletedAt,

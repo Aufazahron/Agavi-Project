@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { BarChart3, Send, Stamp } from "lucide-react";
-import { ActivityTimeline } from "@/components/activity";
+import { BarChart3, ChevronRight, ListChecks, Send, Square, SquareCheck, Stamp } from "lucide-react";
 import { useMe } from "@/components/app-shell";
 import { AssessmentStatusBadge, ItemStatusBadge } from "@/components/status";
 import { useToast } from "@/components/toast";
-import { Badge, Button, Card, Dialog, ErrorBox, Field, FilterChips, LinkButton, Loading, Note, PageHeader, ProgressBar, Select, Textarea } from "@/components/ui";
+import { Badge, Button, Card, Dialog, ErrorBox, Field, FilterChips, LinkButton, Loading, Note, PageHeader, ProgressBar, SectionHeading, Select, Textarea } from "@/components/ui";
 import { answerCategory, answerLabel, METHOD_LABEL } from "@/lib/domain";
 import { fmtDate } from "@/lib/format";
 import { useM, useQ } from "@/lib/rpc-client";
@@ -43,19 +42,20 @@ export default function AssessmentDetailPage() {
   if (q.error) return <ErrorBox error={q.error} />;
   const a = q.data!;
   const items = a.items.filter((i) => (!aspect || i.aspect === aspect) && (!status || i.status === status));
-  const filled = a.items.filter((i) => i.answer && i.note).length;
+  const filled = a.items.filter((i) => i.filled).length;
   const reviewed = a.items.filter((i) => i.status === "DITINJAU").length;
   const clar = a.items.filter((i) => i.status === "PERLU_KLARIFIKASI").length;
   const isClient = me.role === "CLIENT";
+  const site = a.method === "SITE_VISIT";
   const fillPhase = a.status === "PENGISIAN";
-  const firstToFill = a.items.find((i) => (fillPhase ? !(i.answer && i.note) : i.status === "PERLU_KLARIFIKASI"));
+  const firstToFill = a.items.find((i) => (fillPhase ? !i.filled : i.status === "PERLU_KLARIFIKASI"));
   const firstToReview = a.items.find((i) => i.status === "TERISI");
 
   return (
     <>
       <PageHeader
         back={{ href: "/gap-analysis", label: "Gap Analysis" }}
-        title={`Detail Gap Analysis — ${a.code}`}
+        title={`Gap Analysis ${a.code}`}
         subtitle={`${a.company.name} · ${a.service.name} · ${METHOD_LABEL[a.method]}`}
         actions={
           <>
@@ -70,8 +70,14 @@ export default function AssessmentDetailPage() {
               </Button>
             )}
             {a.can.review && firstToReview && <LinkButton href={`/gap-analysis/item/${firstToReview.id}`}>Review Item</LinkButton>}
-            {a.can.publish && (
-              <Button icon={Stamp} onClick={() => setPublish(true)}>
+            {a.can.reviewer && (
+              <Button
+                icon={Stamp}
+                variant={a.can.publish ? "primary" : "secondary"}
+                disabled={!a.can.publish}
+                title={a.can.publish ? undefined : `${reviewed}/${a.items.length} item ditinjau`}
+                onClick={() => setPublish(true)}
+              >
                 Terbitkan Hasil
               </Button>
             )}
@@ -86,48 +92,48 @@ export default function AssessmentDetailPage() {
 
       {a.can.needProfile && (
         <div className="mb-5">
-          <Note tone="amber" title="Lengkapi profil perusahaan dulu">
-            Sebelum mengisi Gap Analysis, lengkapi NIB, skala usaha, dan ruang lingkup kegiatan.{" "}
+          <Note tone="amber" title="Profil perusahaan belum lengkap">
             <Link href="/profil" className="font-semibold text-brand underline">
-              Buka Profil
+              Lengkapi profil
             </Link>
           </Note>
         </div>
       )}
       {a.status === "PERLU_KLARIFIKASI" && (
         <div className="mb-5">
-          <Note tone="red" title={`${clar} item perlu klarifikasi`}>
-            {isClient ? "Perbaiki kelengkapan atau keterbacaan bukti sesuai catatan konsultan. Ini bukan permintaan menuntaskan temuan operasional selama tahap GA." : "Menunggu client mengirim klarifikasi. Item lain tetap bisa dinilai."}
-          </Note>
+          <Note tone="red" title={`${clar} item perlu klarifikasi`} />
         </div>
       )}
       {a.status === "MENUNGGU_REVIEW" && isClient && (
         <div className="mb-5">
-          <Note tone="blue" title="Checklist sudah dikirim">
-            {a.items.length} jawaban dikirim {fmtDate(a.submittedAt)} · Reviewer {a.consultant.name}. Konsultan meninjau dan memverifikasi hasil.
-          </Note>
+          <Note tone="blue" title={`Checklist dikirim ${fmtDate(a.submittedAt)}`} />
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Info label="Layanan" value={a.service.name} />
-        <Info label="Jumlah Kriteria" value={`${a.items.length} item`} sub={`${aspects.length} aspek`} />
-        <Info label="Konsultan" value={a.consultant.name} sub={a.method === "SITE_VISIT" ? "Konsultan juga dapat mengisi" : "Client mengisi, konsultan mereview"} />
-        <Info label="Status" value={<AssessmentStatusBadge status={a.status} />} sub={a.targetDate ? `Target ${fmtDate(a.targetDate)}` : undefined} />
-      </div>
-
-      <Card className="mt-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm font-semibold text-ink">{fillPhase ? `Pengisian checklist: ${filled}/${a.items.length}` : `Review: ${reviewed}/${a.items.length} item ditinjau`}</p>
-          {fillPhase && filled === a.items.length && a.can.submit && <Badge tone="green">Siap dikirim</Badge>}
+      <section className="overflow-hidden rounded-xl border border-line bg-white shadow-card">
+        <div className="grid grid-cols-2 gap-px bg-line lg:grid-cols-4">
+          <Info label="Layanan" value={a.service.name} />
+          <Info label="Jumlah Kriteria" value={`${a.items.length} item`} sub={`${aspects.length} aspek`} />
+          <Info label="Konsultan Reviewer" value={a.consultant.name} sub={site && a.siteConsultants.length ? `Pengisi: ${a.siteConsultants.map((c) => c.name).join(", ")}` : undefined} />
+          <Info label="Status" value={<AssessmentStatusBadge status={a.status} />} sub={a.targetDate ? `Target ${fmtDate(a.targetDate)}` : undefined} />
         </div>
-        <ProgressBar value={((fillPhase ? filled : reviewed) / Math.max(a.items.length, 1)) * 100} className="mt-3" />
-        {fillPhase && a.can.fill && (
-          <p className="mt-3 text-xs text-muted">Isi kriteria sesuai kondisi aktual perusahaan, jelaskan jawaban, dan lampirkan bukti. Jawaban tersimpan otomatis per item; kirim semuanya sekaligus setelah lengkap.</p>
-        )}
-      </Card>
+        <div className="border-t border-line bg-canvas/50 px-4 py-4 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-body">
+              <span className="font-semibold text-ink">{fillPhase ? "Pengisian" : "Ditinjau"}</span>
+              <span className="ml-2 font-bold text-ink tabular-nums">{fillPhase ? filled : reviewed}</span>
+              <span className="text-muted">/{a.items.length} item</span>
+            </p>
+            <div className="flex items-center gap-3">
+              {fillPhase && filled === a.items.length && a.can.submit && <Badge tone="green">Siap dikirim</Badge>}
+              <span className="text-lg font-extrabold text-brand tabular-nums">{Math.round(((fillPhase ? filled : reviewed) / Math.max(a.items.length, 1)) * 100)}%</span>
+            </div>
+          </div>
+          <ProgressBar value={((fillPhase ? filled : reviewed) / Math.max(a.items.length, 1)) * 100} className="mt-2.5" />
+        </div>
+      </section>
 
-      <Card className="mt-5" title="Checklist Gap Analysis">
+      <Card className="mt-6" title="Checklist Gap Analysis" icon={ListChecks}>
         <div className="mb-4 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
           <Select value={aspect} onChange={(e) => setAspect(e.target.value)} className="lg:max-w-md" aria-label="Filter aspek">
             <option value="">Semua aspek ({a.items.length})</option>
@@ -149,37 +155,41 @@ export default function AssessmentDetailPage() {
             ]}
           />
         </div>
-        <ul className="divide-y divide-line">
+        <ul>
           {items.map((i, idx) => {
             const showAspect = idx === 0 || items[idx - 1].aspect !== i.aspect;
             const cat = answerCategory(a.answerOptions, i.finalAnswer);
+            const done = i.status === "DITINJAU" && cat !== "TIDAK_SESUAI";
             return (
               <li key={i.id}>
-                {showAspect && <p className="pt-4 pb-2 text-xs font-semibold tracking-wide text-muted uppercase">{i.aspect}</p>}
-                <Link href={`/gap-analysis/item/${i.id}`} className="-mx-2 flex flex-col gap-2 rounded-xl px-2 py-3 hover:bg-canvas sm:flex-row sm:items-center">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm text-ink">
-                      <span className="mr-2 font-semibold text-muted">{i.code}</span>
-                      {i.title}
-                    </p>
-                    <p className="mt-1 text-xs text-muted">
-                      {i.answer ? `Jawaban: ${answerLabel(a.answerOptions, i.answer)}` : "Belum dijawab"}
-                      {` · ${i.evidenceCount} bukti`}
-                    </p>
+                {showAspect && <SectionHeading>{i.aspect}</SectionHeading>}
+                <Link
+                  href={`/gap-analysis/item/${i.id}`}
+                  className="group flex flex-col gap-2 border-b border-line/60 px-3 py-3.5 transition-colors duration-150 hover:bg-brand-soft/40 sm:flex-row sm:items-center"
+                >
+                  <div className="flex min-w-0 flex-1 gap-3">
+                    {done ? <SquareCheck className="mt-0.5 h-5 w-5 shrink-0 text-brand" aria-label="Selesai" /> : <Square className="mt-0.5 h-5 w-5 shrink-0 text-muted/40" aria-hidden />}
+                    <div className="min-w-0">
+                      <p className="text-sm text-ink">
+                        <span className="mr-2 font-semibold text-muted">{i.code}</span>
+                        {i.title}
+                      </p>
+                      <p className="mt-1 text-xs text-muted">
+                        {site ? (i.answer ? answerLabel(a.answerOptions, i.answer) : "Belum diisi") : i.note ? "Keterangan terisi" : "Belum diisi"}
+                        {` · ${i.evidenceCount} bukti`}
+                      </p>
+                    </div>
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap items-center gap-2 pl-8 sm:pl-0">
                     {i.finalAnswer && <Badge tone={cat === "SESUAI" ? "green" : cat === "TIDAK_SESUAI" ? "red" : "gray"}>{answerLabel(a.answerOptions, i.finalAnswer)}</Badge>}
                     <ItemStatusBadge status={i.status} />
+                    <ChevronRight className="hidden h-4 w-4 text-muted/40 transition group-hover:translate-x-0.5 group-hover:text-brand sm:block" aria-hidden />
                   </div>
                 </Link>
               </li>
             );
           })}
         </ul>
-      </Card>
-
-      <Card className="mt-5" title="Status Pengiriman & Riwayat">
-        <ActivityTimeline filter={{ assessmentId: id }} limit={50} />
       </Card>
 
       <Dialog
@@ -198,7 +208,7 @@ export default function AssessmentDetailPage() {
         }
       >
         <p className="text-sm">
-          {filled}/{a.items.length} item sudah lengkap. Setelah dikirim, jawaban dan bukti terkunci sampai konsultan meminta klarifikasi.
+          {filled}/{a.items.length} item lengkap.
         </p>
         <ErrorBox error={submit.error} />
       </Dialog>
@@ -213,11 +223,9 @@ export default function AssessmentDetailPage() {
         }
       >
         {a.readiness && (
-          <Note>
-            Kesiapan keseluruhan {a.readiness.total.percent}% ({a.readiness.total.sesuai} dari {a.readiness.total.dinilai} item dinilai sesuai, tanpa bobot).
-          </Note>
+          <Note title={`Kesiapan ${a.readiness.total.percent}% (${a.readiness.total.sesuai}/${a.readiness.total.dinilai} item sesuai)`} />
         )}
-        <Field label="Ringkasan temuan utama" required hint="Ditampilkan di bagian atas laporan hasil.">
+        <Field label="Ringkasan temuan utama" required>
           <Textarea rows={5} value={summary} onChange={(e) => setSummary(e.target.value)} />
         </Field>
         <ErrorBox error={pub.error} />
@@ -228,9 +236,9 @@ export default function AssessmentDetailPage() {
 
 function Info({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }) {
   return (
-    <div className="rounded-2xl border border-line bg-white p-4">
-      <p className="text-xs text-muted">{label}</p>
-      <div className="mt-1 font-semibold text-ink">{value}</div>
+    <div className="min-w-0 bg-white p-4 sm:px-6 sm:py-5">
+      <p className="text-xs font-semibold text-muted">{label}</p>
+      <div className="mt-1.5 truncate text-[15px] font-bold text-ink sm:text-base">{value}</div>
       {sub && <p className="mt-1 text-xs text-muted">{sub}</p>}
     </div>
   );

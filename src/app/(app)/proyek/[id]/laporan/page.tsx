@@ -50,7 +50,7 @@ export default function ClosingPage() {
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-5">
-          {latest ? <ReportCard d={d} /> : <Empty title="Laporan akhir belum diajukan" icon={FileText}>{d.can.upload ? "Unggah laporan akhir (PDF) ketika pekerjaan dan laporan sudah siap." : "Konsultan akan mengunggah laporan akhir saat pekerjaan selesai."}</Empty>}
+          {latest ? <ReportCard d={d} /> : <Empty title="Laporan akhir belum diajukan" icon={FileText} />}
           {d.can.upload && <UploadCard projectId={d.project.id} replace={!!latest} />}
           {d.reports.length > 1 && (
             <Card title="Versi sebelumnya">
@@ -187,7 +187,6 @@ function ReportCard({ d }: { d: D }) {
         <Field label="Isi tanggapan" required>
           <Textarea rows={5} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Jelaskan bagian laporan atau hasil pekerjaan yang masih memerlukan klarifikasi..." />
         </Field>
-        <Note tone="blue">Tanggapan ditinjau pihak AGAVI sebelum keputusan final.</Note>
         <ErrorBox error={decide.error} />
       </Dialog>
     </Card>
@@ -226,7 +225,6 @@ function UploadCard({ projectId, replace }: { projectId: string; replace: boolea
 
   return (
     <Card title={replace ? "Unggah Laporan Versi Baru" : "Siapkan Laporan Akhir Pendampingan"}>
-      <p className="mb-4 text-sm text-muted">Laporan akhir disiapkan dan diajukan untuk ditinjau serta disetujui client. Proyek berpindah ke tahap Finalisasi.</p>
       <div className="space-y-4">
         <Field label="File laporan (PDF)" required>
           <div className="flex items-center gap-3">
@@ -310,7 +308,6 @@ function ChecklistCard({ d }: { d: D }) {
           Ajukan Penutupan
         </Button>
       )}
-      <p className="mt-4 text-xs text-muted">Persetujuan client dan verifikasi Admin adalah tahapan berbeda. Aturan batas 7 hari kerja belum diterapkan dan masih menunggu konfirmasi AGAVI.</p>
       <Dialog
         open={open}
         onClose={() => setOpen(false)}

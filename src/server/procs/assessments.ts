@@ -2,17 +2,13 @@ import "server-only";
 import { z } from "zod";
 import { db, nextCode } from "@/lib/db";
 import { answerCategory, computeReadiness, METHOD_LABEL, parseAnswerOptions } from "@/lib/domain";
-import { assessmentScope, loadAssessmentFor } from "../access";
+import { assessmentScope, canFillAssessment as canFill, isItemFilled, loadAssessmentFor } from "../access";
 import { assertCanEditItem } from "../guards";
 import { adminIds, companyClientIds, logActivity, notifyUsers } from "../notify";
 import { mutation, query } from "../rpc";
 import { assertRole, badRequest, forbidden, notFound, type CurrentUser } from "../session";
 
 const dateStr = z.string().refine((s) => !Number.isNaN(Date.parse(s)), "Tanggal tidak valid.");
-
-function canFill(user: CurrentUser, a: { method: string }) {
-  return user.role === "CLIENT" || (user.role === "KONSULTAN" && a.method === "SITE_VISIT");
-}
 
 function canReview(user: CurrentUser, a: { consultantId: string }) {
   return user.role === "ADMIN" || (user.role === "KONSULTAN" && a.consultantId === user.id);
@@ -63,7 +59,8 @@ export const assessmentList = query(
         company: { select: { id: true, name: true } },
         service: { select: { code: true, name: true } },
         consultant: { select: { id: true, name: true } },
-        items: { select: { status: true, answer: true, note: true, finalAnswer: true, aspect: true } },
+        siteConsultants: { select: { id: true, name: true } },
+        items: { select: { status: true, answer: true, note: true, finalAnswer: true, aspect: true, _count: { select: { draftEvidences: true } } } },
       },
       orderBy: { createdAt: "desc" },
     });
@@ -72,7 +69,7 @@ export const assessmentList = query(
       return {
         ...a,
         total: items.length,
-        filled: items.filter((i) => i.answer && i.note).length,
+        filled: items.filter((i) => isItemFilled(a.method, i, i._count.draftEvidences)).length,
         reviewed: items.filter((i) => i.status === "DITINJAU").length,
         clarification: items.filter((i) => i.status === "PERLU_KLARIFIKASI").length,
         readiness: a.status === "TERBIT" ? computeReadiness(items, options).total.percent : null,
@@ -105,18 +102,20 @@ export const assessmentDetail = query(z.object({ id: z.string() }), async ({ use
       finalAnswer: showResult ? it.finalAnswer : null,
       reviewNote: showResult ? it.reviewNote : null,
       evidenceCount: _count.draftEvidences + (submissions[0]?._count.evidences ?? 0),
+      filled: isItemFilled(a.method, it, _count.draftEvidences),
       lastSubmittedAt: submissions[0]?.submittedAt ?? null,
     })),
     readiness: showResult ? computeReadiness(items, options) : null,
     projects,
     can: {
       fill: canFill(user, a) && fillOpen && (user.role !== "CLIENT" || !!a.company.profileCompletedAt),
-      needProfile: user.role === "CLIENT" && !a.company.profileCompletedAt,
+      needProfile: user.role === "CLIENT" && a.method === "REMOTE" && !a.company.profileCompletedAt,
       submit: canFill(user, a) && a.status === "PENGISIAN",
       review: canReview(user, a) && (a.status === "MENUNGGU_REVIEW" || a.status === "PERLU_KLARIFIKASI" || a.status === "SELESAI_DITINJAU"),
       publish: canReview(user, a) && a.status === "SELESAI_DITINJAU",
+      reviewer: canReview(user, a) && a.status !== "TERBIT",
       followUp: user.role === "CLIENT" && published && a.followUp === "BELUM",
-      createProject: user.role !== "CLIENT" && published,
+      createProject: user.role === "ADMIN" && published,
     },
   };
 });
@@ -173,12 +172,19 @@ export const assessmentAssign = mutation(
   z.object({
     companyId: z.string().min(1, "Pilih perusahaan."),
     templateId: z.string().min(1, "Pilih template checklist."),
-    consultantId: z.string().min(1, "Pilih konsultan."),
+    consultantId: z.string().min(1, "Pilih konsultan reviewer."),
+    siteConsultantIds: z.array(z.string()).default([]),
     method: z.enum(["REMOTE", "SITE_VISIT"]),
     targetDate: dateStr.optional().nullable(),
   }),
   async ({ user }, input) => {
     assertRole(user, "ADMIN");
+    const siteIds = input.method === "SITE_VISIT" ? [...new Set(input.siteConsultantIds)].filter((id) => id !== input.consultantId) : [];
+    if (input.method === "SITE_VISIT" && !siteIds.length) {
+      throw badRequest("Site Visit membutuhkan minimal 2 konsultan: pilih konsultan pengisi yang berbeda dari reviewer.");
+    }
+    const validSite = await db.user.count({ where: { id: { in: siteIds }, role: "KONSULTAN", status: "ACTIVE" } });
+    if (validSite !== siteIds.length) throw badRequest("Konsultan pengisi tidak valid.");
     const t = await db.template.findUnique({
       where: { id: input.templateId },
       include: { aspects: { orderBy: { order: "asc" }, include: { items: { orderBy: { order: "asc" } } } } },
@@ -194,6 +200,7 @@ export const assessmentAssign = mutation(
         templateId: t.id,
         serviceId: t.serviceId,
         consultantId: input.consultantId,
+        siteConsultants: { connect: siteIds.map((id) => ({ id })) },
         method: input.method,
         status: "PENGISIAN",
         targetDate: input.targetDate ? new Date(input.targetDate) : null,
@@ -212,13 +219,18 @@ export const assessmentAssign = mutation(
       },
     });
     await logActivity({ actorId: user.id, companyId: input.companyId, assessmentId: a.id, ref: code, action: `Gap Analysis ${t.name} ditugaskan (${METHOD_LABEL[input.method]})` });
-    await notifyUsers(await companyClientIds(input.companyId), {
-      title: `Gap Analysis ${code} siap diisi`,
-      message: `${t.name}. Lengkapi profil perusahaan, lalu isi checklist dan unggah bukti.`,
-      link: `/gap-analysis/${a.id}`,
-      type: "TINDAKAN",
-    });
-    await notifyUsers([input.consultantId], { title: `Anda ditugaskan: ${code}`, message: `${t.name} - ${METHOD_LABEL[input.method]}`, link: `/gap-analysis/${a.id}`, type: "INFO" });
+    if (input.method === "REMOTE") {
+      await notifyUsers(await companyClientIds(input.companyId), {
+        title: `Gap Analysis ${code} siap diisi`,
+        message: `${t.name}. Isi keterangan dan unggah bukti untuk setiap item.`,
+        link: `/gap-analysis/${a.id}`,
+        type: "TINDAKAN",
+      });
+    } else {
+      await notifyUsers(await companyClientIds(input.companyId), { title: `Gap Analysis ${code} dijadwalkan`, message: `${t.name} - Site Visit oleh konsultan AGAVI.`, link: `/gap-analysis/${a.id}`, type: "INFO" });
+      await notifyUsers(siteIds, { title: `Anda ditugaskan mengisi ${code}`, message: `${t.name} - Site Visit`, link: `/gap-analysis/${a.id}`, type: "TINDAKAN" });
+    }
+    await notifyUsers([input.consultantId], { title: `Anda ditugaskan mereview ${code}`, message: `${t.name} - ${METHOD_LABEL[input.method]}`, link: `/gap-analysis/${a.id}`, type: "INFO" });
     return a;
   },
 );
@@ -230,12 +242,14 @@ export const itemSaveAnswer = mutation(
   async ({ user }, { id, answer, note }) => {
     const { item, assessment } = await assertCanEditItem(user, id);
     const options = parseAnswerOptions(assessment.answerOptions);
-    if (answer && !options.some((o) => o.value === answer)) throw badRequest("Pilihan jawaban tidak valid.");
-    const filled = !!answer && !!note?.trim();
+    const value = assessment.method === "SITE_VISIT" ? (answer ?? null) : null;
+    if (value && !options.some((o) => o.value === value)) throw badRequest("Pilihan kesesuaian tidak valid.");
+    const evidenceCount = await db.evidence.count({ where: { draftItemId: id } });
+    const filled = isItemFilled(assessment.method, { answer: value, note: note ?? null }, evidenceCount);
     await db.assessmentItem.update({
       where: { id },
       data: {
-        answer: answer ?? null,
+        answer: value,
         note: note?.trim() || null,
         filledById: user.id,
         filledAt: new Date(),
@@ -246,15 +260,18 @@ export const itemSaveAnswer = mutation(
   },
 );
 
-/** Kirim seluruh checklist untuk review. Semua item wajib berisi jawaban dan keterangan. */
+/** Kirim seluruh checklist untuk review. Remote: keterangan dan bukti wajib. Site Visit: kesesuaian dan keterangan wajib. */
 export const assessmentSubmit = mutation(z.object({ id: z.string() }), async ({ user }, { id }) => {
   const a = await loadAssessmentFor(user, id);
   if (!canFill(user, a)) throw forbidden();
   if (a.status !== "PENGISIAN") throw badRequest("Checklist sudah dikirim.");
   if (user.role === "CLIENT" && !a.company.profileCompletedAt) throw badRequest("Lengkapi profil perusahaan terlebih dahulu.");
-  const items = await db.assessmentItem.findMany({ where: { assessmentId: id }, orderBy: { order: "asc" } });
-  const missing = items.filter((i) => !i.answer || !i.note);
-  if (missing.length) throw badRequest(`${missing.length} item belum lengkap (jawaban dan keterangan wajib). Mulai dari ${missing[0].code}.`);
+  const items = await db.assessmentItem.findMany({ where: { assessmentId: id }, orderBy: { order: "asc" }, include: { _count: { select: { draftEvidences: true } } } });
+  const missing = items.filter((i) => !isItemFilled(a.method, i, i._count.draftEvidences));
+  if (missing.length) {
+    const rule = a.method === "SITE_VISIT" ? "kesesuaian dan keterangan wajib" : "keterangan dan bukti wajib";
+    throw badRequest(`${missing.length} item belum lengkap (${rule}). Mulai dari ${missing[0].code}.`);
+  }
   await db.$transaction(async (tx) => {
     for (const it of items) {
       const version = (await tx.submission.count({ where: { assessmentItemId: it.id } })) + 1;
@@ -276,7 +293,10 @@ export const assessmentSubmit = mutation(z.object({ id: z.string() }), async ({ 
 export const itemSubmitClarification = mutation(z.object({ id: z.string() }), async ({ user }, { id }) => {
   const { item, assessment } = await assertCanEditItem(user, id);
   if (assessment.status !== "PERLU_KLARIFIKASI" || item.status !== "PERLU_KLARIFIKASI") throw badRequest("Item ini tidak sedang diminta klarifikasi.");
-  if (!item.answer || !item.note) throw badRequest("Jawaban dan penjelasan klarifikasi wajib diisi.");
+  const drafts = await db.evidence.count({ where: { draftItemId: id } });
+  if (!isItemFilled(assessment.method, item, drafts)) {
+    throw badRequest(assessment.method === "SITE_VISIT" ? "Kesesuaian dan penjelasan klarifikasi wajib diisi." : "Penjelasan klarifikasi dan bukti wajib diisi.");
+  }
   const version = (await db.submission.count({ where: { assessmentItemId: id } })) + 1;
   const remaining = await db.$transaction(async (tx) => {
     const sub = await tx.submission.create({ data: { assessmentItemId: id, version, answer: item.answer, note: item.note, submittedById: user.id } });

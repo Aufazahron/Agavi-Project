@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ProjectStatusBadge } from "@/components/status";
-import { Badge, DataList, Empty, ErrorBox, FilterChips, Loading, Note, PageHeader, ProgressBar, type Tone } from "@/components/ui";
+import { Badge, DataList, Empty, ErrorBox, FilterChips, Loading, PageHeader, ProgressBar, type Tone } from "@/components/ui";
 import { fmtDate } from "@/lib/format";
 import { useQ, type RpcOutput } from "@/lib/rpc-client";
 
@@ -31,7 +31,7 @@ export default function FinalisasiPage() {
 
   return (
     <>
-      <PageHeader title="Finalisasi Proyek" subtitle="Ajukan penutupan ketika pekerjaan sudah ditinjau dan laporan akhir siap." />
+      <PageHeader title="Finalisasi Proyek" />
       <div className="mb-4">
         <FilterChips
           value={view}
@@ -52,7 +52,7 @@ export default function FinalisasiPage() {
           rows={rows}
           rowKey={(p) => p.id}
           rowHref={(p) => `/proyek/${p.id}/laporan`}
-          empty={<Empty title="Belum ada proyek yang siap difinalisasi">Proyek muncul di sini setelah semua tugas yang berlaku sudah ACC.</Empty>}
+          empty={<Empty title="Belum ada proyek yang siap difinalisasi" />}
           columns={[
             {
               header: "Proyek",
@@ -88,11 +88,6 @@ export default function FinalisasiPage() {
           ]}
         />
       )}
-      <div className="mt-5">
-        <Note title="Urutan penutupan">
-          Semua tugas ACC → lead mengunggah laporan akhir → client menyetujui laporan → lead mengajukan penutupan → Admin memberi ACC. Persetujuan client dan verifikasi Admin adalah tahapan yang berbeda.
-        </Note>
-      </div>
     </>
   );
 }

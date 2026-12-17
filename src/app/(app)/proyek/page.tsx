@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 import { useMe } from "@/components/app-shell";
 import { DeadlineBadge, ProjectStatusBadge } from "@/components/status";
-import { DataList, ErrorBox, FilterChips, LinkButton, Loading, Note, PageHeader, ProgressBar, SearchInput } from "@/components/ui";
+import { DataList, ErrorBox, FilterChips, LinkButton, Loading, PageHeader, ProgressBar, SearchInput } from "@/components/ui";
 import { fmtDate } from "@/lib/format";
 import { useQ } from "@/lib/rpc-client";
 
@@ -19,17 +19,7 @@ export default function ProjectsPage() {
 
   return (
     <>
-      <PageHeader
-        title={isClient ? "Proyek Pendampingan Saya" : me.role === "KONSULTAN" ? "Proyek Pendampingan Saya" : "Proyek Pendampingan"}
-        subtitle={
-          isClient
-            ? `Hanya proyek ${me.companyName ?? "perusahaan Anda"} yang dapat dilihat.`
-            : me.role === "KONSULTAN"
-              ? "Proyek tempat Anda menjadi lead atau anggota tim."
-              : "Pantau progres, tim konsultan, dan target pekerjaan."
-        }
-        actions={!isClient && <LinkButton href="/proyek/baru" icon={Plus}>Buat Proyek</LinkButton>}
-      />
+      <PageHeader title="Proyek Pendampingan" actions={me.role === "ADMIN" && <LinkButton href="/proyek/baru" icon={Plus}>Buat Proyek</LinkButton>} />
       <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         {!isClient && <SearchInput value={q} onChange={setQ} placeholder="Cari ID, nama proyek, atau perusahaan..." />}
         <FilterChips
@@ -92,9 +82,6 @@ export default function ProjectsPage() {
           ]}
         />
       )}
-      <div className="mt-5">
-        <Note title="Persentase proyek">Dihitung dari jumlah tugas ACC dibagi total tugas yang berlaku, tanpa pembobotan. Bukti yang baru dikirim belum dihitung sampai konsultan memberi ACC.</Note>
-      </div>
     </>
   );
 }

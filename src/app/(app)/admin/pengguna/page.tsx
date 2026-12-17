@@ -23,7 +23,7 @@ export default function UsersPage() {
 
   return (
     <>
-      <PageHeader title="Pengelolaan Pengguna" subtitle="Kelola akun Admin, Konsultan, dan PIC perusahaan." actions={<Button icon={Plus} onClick={() => setEdit({})}>Tambah Pengguna</Button>} />
+      <PageHeader title="Pengguna" actions={<Button icon={Plus} onClick={() => setEdit({})}>Tambah Pengguna</Button>} />
       <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <SearchInput value={q} onChange={setQ} placeholder="Cari pengguna atau email..." />
         <FilterChips

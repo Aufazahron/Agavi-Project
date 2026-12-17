@@ -12,10 +12,7 @@ export default function ReportsPage() {
   const q = useQ("reportList", { kind: kind || undefined });
   return (
     <>
-      <PageHeader
-        title={me.role === "CLIENT" ? "Laporan Akhir" : "Laporan"}
-        subtitle={me.role === "CLIENT" ? "Hasil Gap Analysis dan laporan akhir pendampingan perusahaan Anda." : "Hasil Gap Analysis dan laporan pendampingan sesuai proyek yang ditugaskan."}
-      />
+      <PageHeader title={me.role === "CLIENT" ? "Laporan Akhir" : "Laporan"} />
       <div className="mb-4">
         <FilterChips
           value={kind}

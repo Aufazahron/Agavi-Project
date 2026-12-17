@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CheckCheck } from "lucide-react";
@@ -19,7 +18,6 @@ export default function NotificationsPage() {
     <>
       <PageHeader
         title="Notifikasi"
-        subtitle="Pemberitahuan untuk akun Anda. Notifikasi penting juga dikirim lewat email."
         actions={
           <Button variant="secondary" icon={CheckCheck} disabled={!q.data?.unread} loading={read.isPending && !read.variables?.id} onClick={() => read.mutate({})}>
             Tandai semua dibaca
@@ -75,9 +73,6 @@ export default function NotificationsPage() {
           </ul>
         </Card>
       )}
-      <p className="mt-4 text-xs text-muted">
-        Notifikasi hanya ditampilkan untuk akun yang berwenang. <Link href="/aktivitas" className="text-brand hover:underline">Lihat riwayat aktivitas</Link>
-      </p>
     </>
   );
 }

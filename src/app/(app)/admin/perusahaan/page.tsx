@@ -15,7 +15,7 @@ export default function CompaniesPage() {
 
   return (
     <>
-      <PageHeader title="Data Perusahaan" subtitle="Kelola informasi perusahaan client dan PIC yang terdaftar." actions={<Button icon={Plus} onClick={() => setOpen(true)}>Tambah Perusahaan</Button>} />
+      <PageHeader title="Data Perusahaan" actions={<Button icon={Plus} onClick={() => setOpen(true)}>Tambah Perusahaan</Button>} />
       <div className="mb-4">
         <SearchInput value={q} onChange={setQ} placeholder="Cari nama perusahaan, PIC, atau email..." />
       </div>

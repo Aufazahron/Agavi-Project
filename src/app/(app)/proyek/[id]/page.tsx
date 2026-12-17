@@ -3,15 +3,13 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { CalendarClock, FileText, Pencil, Play, Plus, RefreshCw, Users } from "lucide-react";
-import { ActivityTimeline } from "@/components/activity";
+import { CalendarClock, FileText, ListChecks, Pencil, Play, Plus, RefreshCw, Users } from "lucide-react";
 import { useMe } from "@/components/app-shell";
-import { NotesCard } from "@/components/project/notes-card";
 import { ProjectDialogs } from "@/components/project/project-dialogs";
 import { TaskDialog, type TaskFormValue } from "@/components/project/task-dialog";
 import { DeadlineBadge, PriorityBadge, ProjectStatusBadge, TaskStatusBadge } from "@/components/status";
 import { useToast } from "@/components/toast";
-import { Badge, Button, Card, DataList, Empty, ErrorBox, FilterChips, LinkButton, Loading, Note, PageHeader, ProgressBar, SearchInput, Select } from "@/components/ui";
+import { Badge, Button, Card, DataList, Empty, ErrorBox, FilterChips, LinkButton, Loading, Note, PageHeader, ProgressRing, SearchInput, Select } from "@/components/ui";
 import { APPROVAL_TYPE_LABEL, PROJECT_STATUS_LABEL, TASK_STATUS_LABEL } from "@/lib/domain";
 import { fmtDate, fmtDateLong } from "@/lib/format";
 import { useM, useQ } from "@/lib/rpc-client";
@@ -92,14 +90,12 @@ export default function ProjectDetailPage() {
 
       {p.status === "PERSIAPAN" && (
         <div className="mb-5">
-          <Note tone="blue" title="Proyek masih tahap persiapan">
-            {staff ? "Susun dan sesuaikan checklist pekerjaan dengan kondisi terbaru client, lalu tekan Mulai Proyek (kick-off). Client belum bisa mengirim bukti sebelum proyek berjalan." : "Konsultan sedang menyiapkan checklist pekerjaan. Anda akan diberi tahu saat proyek dimulai."}
-          </Note>
+          <Note tone="blue" title="Proyek dalam tahap persiapan" />
         </div>
       )}
       {p.status === "DITUNDA" && (
         <div className="mb-5">
-          <Note tone="amber" title="Proyek ditunda (on hold)">Pengiriman bukti dihentikan sementara sampai proyek berjalan kembali.</Note>
+          <Note tone="amber" title="Proyek ditunda" />
         </div>
       )}
       {p.approvals.map((a) => (
@@ -117,26 +113,28 @@ export default function ProjectDetailPage() {
       ))}
 
       <Card>
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-          <div>
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <p className="text-4xl font-bold text-brand">{p.progress.percent}%</p>
-                <p className="mt-1 text-sm text-muted">
-                  {p.progress.done} dari {p.progress.total} pekerjaan disetujui konsultan
-                </p>
-              </div>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+            <ProgressRing value={p.progress.percent} size={128} stroke={11}>
+              <span className="text-[28px] font-bold text-ink">{p.progress.percent}%</span>
+              <span className="text-[11px] text-muted">
+                {p.progress.done}/{p.progress.total} ACC
+              </span>
+            </ProgressRing>
+            <div className="min-w-0 flex-1">
               <div className="flex flex-wrap gap-2">
                 <ProjectStatusBadge status={p.status} />
                 {p.status !== "SELESAI" && <DeadlineBadge tone={p.deadline} due={p.targetDate} detail />}
               </div>
+              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <CountTile label="ACC" value={c.ACC} dot="bg-brand" />
+                <CountTile label="Menunggu Review" value={c.MENUNGGU_REVIEW} dot="bg-info" />
+                <CountTile label="Perlu Revisi" value={c.PERLU_REVISI} dot="bg-danger" />
+                <CountTile label="Belum Dikirim" value={c.BELUM_DIKIRIM + c.DRAFT} dot="bg-warn" />
+              </div>
             </div>
-            <ProgressBar value={p.progress.percent} className="mt-4" />
-            <p className="mt-3 text-sm text-muted">
-              {c.ACC} ACC · {c.PERLU_REVISI} perlu revisi · {c.MENUNGGU_REVIEW} menunggu review · {c.BELUM_DIKIRIM + c.DRAFT} belum dikirim
-            </p>
           </div>
-          <dl className="grid grid-cols-2 gap-x-8 gap-y-3 text-sm lg:border-l lg:border-line lg:pl-8">
+          <dl className="grid grid-cols-2 gap-x-8 gap-y-4 rounded-lg bg-canvas p-4 text-sm lg:min-w-[300px]">
             <div>
               <dt className="text-xs text-muted">Mulai</dt>
               <dd className="font-medium text-ink">{fmtDate(p.startDate)}</dd>
@@ -166,7 +164,8 @@ export default function ProjectDetailPage() {
       </Card>
 
       <Card
-        className="mt-5"
+        className="mt-6"
+        icon={ListChecks}
         title={me.role === "CLIENT" ? "Checklist Pekerjaan" : "Daftar Pekerjaan"}
         action={<span className="text-sm text-muted">{tasks.length} tugas</span>}
       >
@@ -196,7 +195,7 @@ export default function ProjectDetailPage() {
           rows={tasks}
           rowKey={(t) => t.id}
           rowHref={(t) => `/tugas/${t.id}`}
-          empty={<Empty title={p.tasks.length ? "Tidak ada tugas sesuai filter" : "Belum ada tugas"}>{staff && !p.tasks.length ? "Tambah tugas atau gunakan template saat membuat proyek." : undefined}</Empty>}
+          empty={<Empty title={p.tasks.length ? "Tidak ada tugas sesuai filter" : "Belum ada tugas"} />}
           columns={[
             {
               header: "Tugas",
@@ -222,7 +221,7 @@ export default function ProjectDetailPage() {
                 </span>
               ),
             },
-            { header: "PIC", cell: (t) => t.pic?.name ?? "-" },
+            { header: "PIC", cell: (t) => <span className="whitespace-nowrap">{t.pic?.name ?? "-"}</span> },
             { header: "Status", cell: (t) => <TaskStatusBadge status={t.status} /> },
             {
               header: "",
@@ -260,21 +259,22 @@ export default function ProjectDetailPage() {
             },
           ]}
         />
-        <p className="mt-4 text-xs text-muted">Dokumen yang terkirim belum dihitung selesai. Suatu tugas dihitung selesai setelah menerima ACC dari konsultan.</p>
       </Card>
-
-      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <Card title="Progress & Riwayat">
-          {me.role === "CLIENT" && (
-            <p className="mb-4 text-sm text-muted">Target selesai utama hanya diubah Admin berdasarkan persetujuan Client dan Konsultan; setiap perubahan tercatat di sini.</p>
-          )}
-          <ActivityTimeline filter={{ projectId: id }} limit={40} />
-        </Card>
-        {staff && <NotesCard projectId={id} />}
-      </div>
 
       <TaskDialog value={task} onClose={() => setTask(null)} clients={p.clients} />
       <ProjectDialogs project={p} open={dialog} onClose={() => setDialog(null)} />
     </>
+  );
+}
+
+function CountTile({ label, value, dot }: { label: string; value: number; dot: string }) {
+  return (
+    <div className="rounded-lg border border-line bg-white px-3 py-2.5">
+      <p className="text-xl font-extrabold text-ink tabular-nums">{value}</p>
+      <p className="mt-0.5 flex items-start gap-1.5 text-xs leading-snug font-medium text-muted">
+        <span className={`mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full ${dot}`} aria-hidden />
+        {label}
+      </p>
+    </div>
   );
 }

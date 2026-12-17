@@ -66,9 +66,11 @@ export default function AssessmentItemPage() {
                       </p>
                       {s.decision === "PERLU_KLARIFIKASI" ? <Badge tone="red">Diminta klarifikasi</Badge> : s.decision ? <Badge tone="green">Ditinjau</Badge> : <Badge tone="blue">Menunggu review</Badge>}
                     </div>
-                    <p className="mt-2 text-sm">
-                      <span className="font-medium">Jawaban:</span> {answerLabel(a.answerOptions, s.answer)}
-                    </p>
+                    {s.answer && (
+                      <p className="mt-2 text-sm">
+                        <span className="font-medium">Kesesuaian:</span> {answerLabel(a.answerOptions, s.answer)}
+                      </p>
+                    )}
                     {s.note && <p className="mt-1 text-sm whitespace-pre-line text-body">{s.note}</p>}
                     <div className="mt-3">
                       <EvidenceList items={s.evidences} />
@@ -81,7 +83,7 @@ export default function AssessmentItemPage() {
           )}
           <ItemNav item={it} />
         </div>
-        <Card title="Kriteria">
+        <Card title="Kriteria" className="xl:sticky xl:top-24 xl:self-start">
           <p className="text-sm text-body">{it.title}</p>
           {it.guidance && <p className="mt-3 text-sm text-muted">{it.guidance}</p>}
           <p className="mt-4 text-xs font-semibold text-muted uppercase">Bukti yang diminta</p>
@@ -92,7 +94,7 @@ export default function AssessmentItemPage() {
               </Badge>
             ))}
           </div>
-          {it.filledByName && <p className="mt-4 text-xs text-muted">Diisi oleh {it.filledByName}{it.filledAt ? ` · ${fmtDateTime(it.filledAt)}` : ""}</p>}
+          {it.filledByName && it.status !== "BELUM_DIISI" && <p className="mt-4 text-xs text-muted">Diisi oleh {it.filledByName}{it.filledAt ? ` · ${fmtDateTime(it.filledAt)}` : ""}</p>}
           {last && !it.can.review && <p className="mt-1 text-xs text-muted">Terakhir dikirim {fmtDateTime(last.submittedAt)}</p>}
         </Card>
       </div>
@@ -132,14 +134,15 @@ function FillCard({ item }: { item: Item }) {
   const router = useRouter();
   const toast = useToast();
   const opts = item.assessment.answerOptions;
+  const site = item.assessment.method === "SITE_VISIT";
   const [answer, setAnswer] = useSyncedState(() => item.answer ?? "", `${item.id}|${item.answer}`);
   const [note, setNote] = useSyncedState(() => item.note ?? "", `${item.id}|${item.note}`);
   const { remove, removingId } = useRemoveDraft();
   const save = useM("itemSaveAnswer");
   const clarify = useM("itemSubmitClarification", {
-    onSuccess: (r) => toast(r.remaining ? `Klarifikasi dikirim. ${r.remaining} item lagi.` : "Semua klarifikasi terkirim. Konsultan akan meninjau kembali."),
+    onSuccess: (r) => toast(r.remaining ? `Klarifikasi dikirim. ${r.remaining} item lagi.` : "Semua klarifikasi terkirim."),
   });
-  const dirty = answer !== (item.answer ?? "") || note !== (item.note ?? "");
+  const dirty = (site && answer !== (item.answer ?? "")) || note !== (item.note ?? "");
 
   function saveThen(next?: () => void) {
     save.mutate(
@@ -156,29 +159,30 @@ function FillCard({ item }: { item: Item }) {
 
   const prevEvidence = item.submissions[0]?.evidences ?? [];
   return (
-    <Card title={item.can.clarify ? "Klarifikasi Bukti" : "Jawaban dan Bukti"}>
+    <Card title={item.can.clarify ? "Klarifikasi" : "Pengisian"}>
       <div className="space-y-5">
-        <Field label="Jawaban (mengikuti template layanan)" required>
-          <OptionPicker options={opts} value={answer} onChange={setAnswer} />
-        </Field>
-        <Field label={item.can.clarify ? "Penjelasan klarifikasi" : "Keterangan kondisi aktual"} required hint="Wajib diisi sebagai penjelasan jawaban.">
+        {site && (
+          <Field label="Kesesuaian jawaban dengan kriteria yang dibutuhkan" required>
+            <OptionPicker options={opts} value={answer} onChange={setAnswer} />
+          </Field>
+        )}
+        <Field label={item.can.clarify ? "Penjelasan klarifikasi" : "Keterangan kondisi aktual"} required>
           <Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="SOP tersedia dan digunakan pada kegiatan pembersihan fasilitas produksi." />
         </Field>
         {item.can.clarify && prevEvidence.length > 0 && (
           <div>
-            <p className="mb-2 text-xs font-semibold text-muted uppercase">Bukti sebelumnya</p>
+            <p className="mb-2 text-sm font-semibold text-body">Bukti sebelumnya</p>
             <EvidenceList items={prevEvidence} />
           </div>
         )}
-        <div>
-          <p className="mb-2 text-sm font-semibold text-body">Lampirkan Bukti Pendukung</p>
+        <Field label="Lampirkan Bukti Pendukung" required={!site}>
           <EvidenceUploader target={{ kind: "item", id: item.id }} evidenceTypes={item.evidenceTypes} />
           {item.draftEvidences.length > 0 && (
             <div className="mt-3">
               <EvidenceList items={item.draftEvidences} onRemove={remove} removingId={removingId} />
             </div>
           )}
-        </div>
+        </Field>
         <ErrorBox error={clarify.error} />
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="secondary" loading={save.isPending && !clarify.isPending} disabled={!dirty} onClick={() => saveThen()}>
@@ -194,7 +198,6 @@ function FillCard({ item }: { item: Item }) {
             </Button>
           )}
         </div>
-        {!item.can.clarify && <p className="text-xs text-muted">Bukti bisa dihapus dan diunggah ulang selama belum dikirim. Kirim seluruh checklist dari halaman detail setelah semua item lengkap.</p>}
       </div>
     </Card>
   );
@@ -224,13 +227,15 @@ function ReviewCard({ item }: { item: Item }) {
 
   return (
     <>
-      <Card title="Bukti yang dikirim">
+      <Card title="Bukti yang Dikirim">
         {last ? (
           <>
-            <p className="text-sm">
-              <span className="font-semibold">Jawaban pengisi:</span> {answerLabel(opts, last.answer)}
-            </p>
-            {last.note && <p className="mt-2 rounded-xl bg-canvas p-3 text-sm whitespace-pre-line">{last.note}</p>}
+            {last.answer && (
+              <p className="mb-2 text-sm">
+                <span className="font-semibold">Kesesuaian menurut pengisi:</span> {answerLabel(opts, last.answer)}
+              </p>
+            )}
+            {last.note && <p className="rounded-xl bg-canvas p-3 text-sm whitespace-pre-line">{last.note}</p>}
             <p className="mt-2 text-xs text-muted">
               {last.submittedByName} · {fmtDateTime(last.submittedAt)}
             </p>
@@ -242,13 +247,12 @@ function ReviewCard({ item }: { item: Item }) {
           <p className="text-sm text-muted">Belum ada kiriman.</p>
         )}
       </Card>
-      <Card title="Hasil penilaian item">
+      <Card title="Hasil Penilaian">
         <div className="space-y-4">
-          <OptionPicker options={opts} value={result} onChange={setResult} />
-          <Note tone="blue" title="Bedakan temuan dan klarifikasi">
-            Ketidaksesuaian nyata dicatat sebagai temuan; bukti yang belum jelas/terbaca diminta ulang lewat klarifikasi.
-          </Note>
-          <Field label="Catatan & Rekomendasi" required hint="Tetap wajib walau sesuai: tuliskan rekomendasi atau gap yang berhasil dianalisis.">
+          <Field label="Kesesuaian dengan kriteria" required>
+            <OptionPicker options={opts} value={result} onChange={setResult} />
+          </Field>
+          <Field label="Catatan & Rekomendasi" required>
             <Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="SOP tersedia, perlu jadwal verifikasi rutin." />
           </Field>
           <ErrorBox error={review.error} />
@@ -284,17 +288,18 @@ function ReviewCard({ item }: { item: Item }) {
 function ReadOnlyCard({ item }: { item: Item }) {
   const opts = item.assessment.answerOptions;
   return (
-    <Card title="Jawaban">
-      <p className="text-sm">
-        <span className="font-semibold">Jawaban:</span> {answerLabel(opts, item.answer)}
-      </p>
-      {item.note && <p className="mt-2 text-sm whitespace-pre-line">{item.note}</p>}
+    <Card title="Isian">
+      {item.answer && (
+        <p className="mb-2 text-sm">
+          <span className="font-semibold">Kesesuaian:</span> {answerLabel(opts, item.answer)}
+        </p>
+      )}
+      {item.note ? <p className="text-sm whitespace-pre-line">{item.note}</p> : <p className="text-sm text-muted">Belum diisi.</p>}
       {item.draftEvidences.length > 0 && (
         <div className="mt-4">
           <EvidenceList items={item.draftEvidences} />
         </div>
       )}
-      {item.assessment.status === "MENUNGGU_REVIEW" && <p className="mt-3 text-xs text-muted">Jawaban terkunci selama review konsultan.</p>}
     </Card>
   );
 }
