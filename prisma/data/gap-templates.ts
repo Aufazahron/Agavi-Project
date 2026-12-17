@@ -1,0 +1,495 @@
+// Template Gap Analysis dari form AGAVI:
+// - Gap Analysis_SNI CXC_Penerapan HACCP.pdf (SNI CXC 1:1969 Tahun 2022)
+// - Checklist Gap Analysis_CPPOB.docx.pdf (Permenperin No. 75 Tahun 2010)
+// - Form Gap Analysis_Halal.docx.pdf (UU No. 33 Tahun 2014, kriteria SJPH)
+// Awalan item: "F:" bukti fasilitas (foto/video), "D:" bukti dokumen (PDF/link), tanpa awalan: foto atau dokumen.
+
+export interface GapTemplateData {
+  code: string;
+  service: string;
+  name: string;
+  description: string;
+  answerOptions: { value: string; label: string; category: "SESUAI" | "TIDAK_SESUAI" | "TIDAK_RELEVAN" }[];
+  aspects: [string, string[]][];
+}
+
+const SESUAI_TIDAK = [
+  { value: "SESUAI", label: "Sesuai", category: "SESUAI" as const },
+  { value: "TIDAK_SESUAI", label: "Tidak Sesuai", category: "TIDAK_SESUAI" as const },
+];
+
+export const HACCP_GAP: GapTemplateData = {
+  code: "TMP-001",
+  service: "HACCP",
+  name: "Gap Analysis HACCP (SNI CXC 1:1969-2022)",
+  description: "Gap Analysis berdasarkan SNI CXC 1:1969 Tahun 2022 tentang Prinsip Umum Higiene Pangan.",
+  answerOptions: SESUAI_TIDAK,
+  aspects: [
+    [
+      "Pengenalan dan Pengendalian Bahaya Pangan",
+      [
+        "D:Perusahaan memiliki pengendalian kualitas air yang baik",
+        "Pengendalian kontaminasi feses",
+        "Pengendalian higiene penjamah makanan",
+        "Pengendalian kontak permukaan pangan",
+        "F:Pengendalian lingkungan area pabrik",
+      ],
+    ],
+    [
+      "Produksi Primer",
+      [
+        "Higienitas proses produksi",
+        "F:Penanganan, penyimpanan, dan pengangkutan aman dan steril",
+        "F:Pemeliharaan sanitasi karyawan (APD)",
+      ],
+    ],
+    [
+      "Bangunan, Desain Fasilitas dan Peralatan",
+      [
+        "F:Desain fasilitas mudah dibersihkan dan efektif untuk akses",
+        "F:Fasilitas pembersihan memadai (area cuci pangan terpisah dengan cuci alat, dan terpisah dengan fasilitas cuci tangan)",
+        "F:Wastafel dilengkapi sabun, pengering, dan lap",
+        "F:Desain keran cuci tangan higienis",
+        "F:Fasilitas ganti pakaian memadai",
+        "F:Toilet cukup bagi semua pegawai dan lokasi toilet jauh dari area produksi",
+        "F:Suhu ruangan sesuai dengan yang dibutuhkan oleh produk",
+        "F:Kualitas udara baik, bau ruangan terkendali, ventilasi dirancang benar (udara tidak mengalir dari area terkontaminasi ke area bersih)",
+        "F:Pencahayaan dalam ruangan cukup dan memadai",
+        "F:Fasilitas penyimpanan cukup dan terpisah sesuai fungsi",
+      ],
+    ],
+    [
+      "Pelatihan dan Kompetensi",
+      [
+        "D:Pelatihan tentang higiene (kesadaran dan tanggung jawab)",
+        "D:Pelatihan tentang bahaya yang terkait dengan bahan pangan",
+        "D:Pelatihan pemeliharaan alat dan instrumen pangan",
+        "D:Pelatihan tentang produksi pangan yang baik dan benar",
+        "D:Pelatihan tentang teori dasar yang berkaitan dengan produk",
+        "D:Pelatihan tentang manual mutu pangan",
+        "Arahan dan supervisi yang diberikan jelas",
+      ],
+    ],
+    [
+      "Pemeliharaan Bangunan, Pembersihan, Disinfeksi dan Pengendalian Hama",
+      [
+        "D:Fasilitasi prosedur pembersihan dan disinfeksi",
+        "Pencegahan kontaminasi pangan dari bahan asing (hama, logam, serpihan material, bahan kimia, kayu, plastik, kaca, dll.)",
+        "D:Prosedur pembersihan permukaan dan bagian dalam alat (penggunaan larutan deterjen dan pembilasan)",
+        "D:Frekuensi pembersihan alat ditetapkan",
+        "D:Pemantauan dan verifikasi pembersihan",
+        "Sistem pengendalian hama berjalan baik",
+        "F:Pengelolaan limbah diperhatikan",
+      ],
+    ],
+    [
+      "Higiene Pribadi",
+      [
+        "D:Aturan menjaga kesehatan pribadi bagi karyawan",
+        "F:Karyawan berperilaku dan bekerja dengan benar",
+        "D:Dokumentasi status kesehatan dan penyakit pegawai",
+        "D:Aturan bagi pengunjung dari luar",
+      ],
+    ],
+    [
+      "Pengendalian Operasi",
+      [
+        "D:Penentuan persyaratan bahan baku",
+        "D:Penetapan formulasi, komposisi, dan distribusi",
+        "D:Pemantauan sistem",
+        "Pencegahan kontaminasi (fisik, mikrobiologi, kimia)",
+        "D:Manajemen alergen",
+        "D:Penetapan prosedur penarikan produk (recall)",
+      ],
+    ],
+    [
+      "Informasi Produk dan Kesadaran Konsumen",
+      [
+        "Informasi pangan dapat diakses secara luas",
+        "Akses informasi alergen",
+        "D:Produk dapat ditelusuri dengan mudah (kode batch produksi tercatat dengan baik)",
+        "Pelabelan produk benar",
+        "Edukasi konsumen (mencuci tangan, memastikan produk aman, \"jangan diterima jika kemasan rusak\")",
+      ],
+    ],
+    [
+      "Transportasi",
+      [
+        "F:Mampu melindungi pangan dari kontaminasi silang alergen",
+        "F:Melindungi pangan dari kerusakan",
+        "Pengendalian mikroba pembusuk",
+      ],
+    ],
+    [
+      "Prinsip HACCP",
+      [
+        "D:Dokumen HACCP mencakup 7 prinsip: analisis bahaya, penetapan CCP, batas kritis tervalidasi, sistem pemantauan CCP, tindakan korektif, validasi rencana HACCP, dokumentasi prosedur dan rekaman",
+        "D:Pembentukan tim HACCP yang bertanggung jawab menyusun dan menerapkan HACCP, termasuk identifikasi ruang lingkup dan persyaratan dasar",
+        "D:Deskripsi produk detail (ingredien, pengawet, alergen, daya tahan, kondisi penyimpanan, metode distribusi)",
+        "D:Identifikasi konsumen dan tujuan penggunaan produk",
+        "D:Diagram alir produksi mencakup urutan dan interaksi tahapan, tahap pengerjaan ulang/daur ulang, tahap produk dirilis atau dibuang",
+        "Diagram alir diverifikasi dengan kondisi lapangan",
+        "D:Daftar potensi bahaya (analisis risiko)",
+        "D:Penetapan CCP dengan pohon keputusan",
+        "D:Penentuan batas kritis yang tervalidasi secara ilmiah",
+        "D:Sistem pemantauan mampu mendeteksi penyimpangan batas kritis tepat waktu (berkala atau kontinu)",
+        "D:Tindakan korektif ditetapkan saat penyimpangan terjadi (pemisahan produk terkontaminasi dan penanganan lanjutan yang tepat)",
+        "D:Validasi rencana HACCP (tinjauan literatur ilmiah, model matematika, studi validasi, atau panduan otoritas berwenang)",
+        "D:Prosedur verifikasi: tinjauan rekaman pemantauan CCP dan tindakan korektif, kalibrasi instrumen, pengamatan, pengambilan sampel dan pengujian, audit internal",
+        "D:Dokumentasi: komposisi tim HACCP, analisis bahaya, penetapan CCP, batas kritis, validasi tindakan pengendalian, modifikasi rencana HACCP",
+        "D:Rekaman: kegiatan pemantauan HACCP, penyimpangan dan tindakan korektif, prosedur verifikasi",
+        "D:Pelatihan personel terkait prinsip dan aplikasi penerapan HACCP",
+      ],
+    ],
+  ],
+};
+
+export const CPPOB_GAP: GapTemplateData = {
+  code: "TMP-002",
+  service: "CPPOB",
+  name: "Gap Analysis CPPOB (Permenperin 75/2010)",
+  description: "Gap Analysis berdasarkan Permenperin No. 75 Tahun 2010 tentang Pedoman Cara Produksi Pangan Olahan yang Baik (GMP).",
+  answerOptions: SESUAI_TIDAK,
+  aspects: [
+    [
+      "Lokasi",
+      [
+        "F:Lokasi dan keadaan lingkungan pabrik bebas dari sumber pencemaran",
+        "F:Pabrik jauh dari daerah tercemar atau kegiatan industri/usaha yang menimbulkan pencemaran terhadap pangan olahan",
+        "F:Lingkungan pabrik bersih dan tidak ada sampah teronggok",
+        "F:Pabrik tidak berada di daerah yang mudah tergenang air atau banjir",
+        "F:Pabrik bebas dari semak-semak atau daerah sarang hama",
+      ],
+    ],
+    [
+      "Bangunan",
+      [
+        "F:Struktur ruangan dari bahan tahan lama, mudah dipelihara, dibersihkan atau didesinfeksi",
+        "F:Lantai mudah dalam pembuangan air, air tidak tergenang, mudah dibersihkan dan didesinfeksi",
+        "F:Pertemuan lantai dan dinding tidak membentuk sudut mati/siku-siku, melainkan melengkung dan kedap air",
+        "F:Dinding ruang produksi dari bahan yang tidak beracun",
+        "F:Dinding halus, rata, berwarna terang, tahan lama, tidak mudah mengelupas dan mudah dibersihkan",
+        "F:Dinding ruang produksi setinggi minimal 2 m dari lantai tidak menyerap air",
+        "F:Pertemuan dinding dengan dinding tidak membentuk sudut mati yang dapat menahan air dan kotoran",
+        "F:Dinding kamar mandi, tempat cuci tangan dan toilet setinggi minimal 2 m tidak menyerap air (keramik putih/terang)",
+        "F:Atap tahan lama, tahan air, tidak bocor, tidak retak dan tidak berlubang",
+        "F:Langit-langit tidak mudah terkelupas/terkikis, mudah dibersihkan dan tidak mudah retak",
+        "F:Langit-langit minimal 3 m dari lantai untuk aliran udara yang cukup",
+        "F:Langit-langit ruang produksi yang beruap tidak menyerap air dan dilapisi cat tahan panas",
+        "F:Pintu ruang produksi membuka ke luar agar debu/kotoran tidak masuk",
+        "F:Permukaan jendela rata, halus, berwarna terang dan mudah dibersihkan",
+        "F:Jendela minimal 1 m dari lantai",
+        "F:Jendela dilengkapi kasa pencegah serangga yang dapat dilepas",
+        "F:Aliran udara yang masuk tidak mencemari pangan olahan",
+        "F:Permukaan tempat kerja yang kontak langsung dengan pangan dalam kondisi baik, tahan lama, mudah dipelihara, dibersihkan dan disanitasi",
+        "D:Perusahaan memiliki kebijakan penggunaan bahan gelas untuk mencegah kontaminasi pecahan gelas",
+      ],
+    ],
+    [
+      "Fasilitas Sanitasi",
+      [
+        "D:Air untuk proses produksi yang kontak langsung dengan pangan memenuhi syarat air bersih",
+        "F:Air yang tidak kontak langsung dengan pangan memiliki sistem terpisah dari air minum",
+        "F:Sistem pemipaan air kontak dan non-kontak dibedakan (tanda atau warna berbeda)",
+        "F:Sarana pembuangan limbah cair, semi padat dan padat tersedia",
+        "F:Limbah segera dibuang ke tempat khusus agar tidak mengundang hama atau mencemari pangan dan sumber air",
+        "F:Sarana pembersihan/pencucian cukup untuk bahan pangan, peralatan, perlengkapan dan bangunan",
+        "F:Sarana toilet higienis dengan air mengalir dan saluran pembuangan",
+        "F:Toilet tidak terbuka langsung ke ruang pengolahan dan selalu tertutup",
+        "F:Toilet pria dan wanita terpisah",
+        "F:Tersedia fasilitas cuci tangan, ganti pakaian dan pembilas sepatu kerja",
+      ],
+    ],
+    [
+      "Mesin dan Peralatan",
+      [
+        "F:Mesin/peralatan produksi memenuhi persyaratan sesuai jenis produksi",
+        "F:Permukaan mesin/peralatan yang kontak dengan pangan halus, tidak berlubang/bercelah, tidak mengelupas, tidak menyerap air dan tidak berkarat",
+        "F:Mesin/peralatan mudah dibersihkan, didesinfeksi dan dipelihara",
+      ],
+    ],
+    [
+      "Bahan",
+      [
+        "Bahan yang digunakan tidak rusak, busuk atau mengandung bahan berbahaya",
+        "D:Bahan tidak membahayakan kesehatan dan memenuhi standar mutu yang ditetapkan",
+        "D:Air yang menjadi bagian pangan olahan memenuhi persyaratan air minum/air bersih",
+        "D:Air untuk mencuci/kontak langsung dengan pangan memenuhi persyaratan air bersih",
+      ],
+    ],
+    [
+      "Pengawasan Proses",
+      [
+        "D:Memiliki SOP untuk setiap proses produksi produk",
+        "D:Memiliki dokumentasi setiap batch produksi",
+        "D:Bahan diperiksa secara organoleptik dan fisik, serta diuji kimia dan mikrobiologi di laboratorium",
+        "D:Perusahaan memiliki dokumentasi mengenai bahan yang digunakan",
+        "Proses produksi mencegah masuknya bahan kimia berbahaya dan bahan asing (bahan pembersih, kaca, logam, kerikil, dll.)",
+        "F:Bahan beracun disimpan jauh dari tempat penyimpanan pangan dan diberi label jelas",
+        "F:Bahan baku disimpan terpisah dari bahan olahan atau produk akhir",
+        "F:Karyawan memakai pelindung (baju kerja, topi, sepatu karet) dan mencuci tangan sebelum masuk produksi",
+        "F:Meja kerja, peralatan dan lantai produksi selalu bersih dan didesinfeksi setelah digunakan",
+        "F:Lampu di area pengolahan, pengemasan dan penyimpanan dilindungi bahan yang tidak mudah pecah",
+      ],
+    ],
+    [
+      "Produk Akhir",
+      [
+        "D:Memiliki spesifikasi produk akhir",
+        "D:Produk akhir memenuhi persyaratan otoritas kompeten dan tidak membahayakan kesehatan konsumen",
+        "D:Standar mutu yang belum ditetapkan pemerintah sudah ditetapkan sendiri dan mampu telusur ke standar yang berlaku",
+        "D:Mutu dan keamanan produk akhir diperiksa terjadwal sebelum diedarkan (organoleptik, fisika, kimia, mikrobiologi/biologi)",
+      ],
+    ],
+    [
+      "Laboratorium",
+      [
+        "Laboratorium internal mampu mengetahui mutu bahan baku, bahan tambahan, bahan penolong, BTP dan produk",
+        "D:Bila tidak memiliki laboratorium, menggunakan laboratorium pemerintah/swasta yang terpercaya",
+      ],
+    ],
+    [
+      "Karyawan",
+      [
+        "D:Karyawan kompeten dan memiliki tugas jelas dalam program keamanan pangan",
+        "D:Karyawan sehat, bebas dari luka/penyakit kulit yang dapat mencemari produk",
+        "F:Karyawan mengenakan pakaian kerja/APD (sarung tangan, tutup kepala, sepatu) sesuai area produksi",
+        "F:Karyawan mencuci tangan sebelum bekerja dan tidak makan, minum, merokok atau meludah di area produksi",
+        "D:Karyawan yang diduga menderita penyakit menular tidak diperbolehkan masuk area produksi",
+        "F:Karyawan tidak memakai perhiasan, jam tangan atau benda lain yang membahayakan produk",
+        "D:Pengunjung memakai pakaian pelindung dan mematuhi persyaratan higiene karyawan",
+      ],
+    ],
+    [
+      "Pengemas",
+      [
+        "Kemasan melindungi dan mempertahankan mutu produk terhadap pengaruh luar selama penyimpanan",
+        "Kemasan tahan terhadap perlakuan pengolahan, pengangkutan dan peredaran",
+        "Desain dan bahan kemasan memperkecil kontaminasi, mencegah kerusakan dan memungkinkan pelabelan yang baik",
+        "D:Bahan pengemas atau gas pengemasan tidak beracun dan mempertahankan mutu produk",
+        "Kemasan yang dipakai kembali kuat, mudah dibersihkan/didesinfeksi dan tidak dipakai untuk produk non-pangan",
+        "F:Bahan pengemas disimpan higienis, terpisah dari bahan baku dan produk akhir",
+      ],
+    ],
+    [
+      "Label dan Keterangan Produk",
+      [
+        "Kemasan diberi label yang jelas dan informatif",
+        "D:Label memenuhi PP No. 69 Tahun 1999 tentang Label dan Iklan Pangan atau perubahannya",
+      ],
+    ],
+    [
+      "Penyimpanan",
+      [
+        "F:Bahan dan produk akhir disimpan terpisah di ruangan bersih, sirkulasi udara baik, suhu sesuai, cukup terang dan bebas hama",
+        "F:Bahan baku tidak menyentuh lantai, tidak menempel dinding dan jauh dari langit-langit",
+        "F:Penyimpanan bahan dan produk akhir diberi tanda dan ditempatkan terpisah",
+        "D:Kartu stok bahan (nama, tanggal terima, asal, tanggal & jumlah pengeluaran)",
+        "D:Kartu stok produk akhir (nama, tanggal & kode produksi, tanggal & jumlah pengeluaran)",
+        "F:Bahan berbahaya (disinfektan, pestisida, bahan mudah terbakar, dll.) disimpan di ruang tersendiri dan diawasi",
+        "F:Wadah dan pengemas disimpan rapi di tempat bersih dan terlindung",
+        "F:Label disimpan rapi dan teratur agar tidak salah pakai",
+        "F:Mesin/peralatan yang sudah dibersihkan tetapi belum digunakan disimpan dalam kondisi baik",
+      ],
+    ],
+    [
+      "Pemeliharaan dan Program Sanitasi",
+      [
+        "F:Fasilitas produksi terawat agar sanitasi efektif dan mesin berfungsi baik, terutama pada tahap kritis",
+        "Mesin/peralatan yang kontak dengan bahan dan produk dibersihkan dan disanitasi teratur",
+        "F:Mesin/peralatan yang tidak kontak langsung dengan produk selalu bersih",
+        "Mesin/peralatan selalu dicuci untuk menghilangkan sisa bahan dan kotoran, serta didesinfeksi bila perlu",
+        "F:Bahan kimia pencuci digunakan sesuai prosedur dan disimpan dalam wadah berlabel",
+        "F:Alat angkut/pemindah barang di dalam pabrik bersih dan tidak merusak barang",
+        "D:Memiliki SSOP (Standar Operasional Prosedur Sanitasi)",
+        "D:Program pembersihan dan desinfeksi menjamin semua bagian pabrik bersih, termasuk alat pembersih",
+        "D:Program pembersihan dan desinfeksi dilakukan berkala, dipantau keefektifannya dan dicatat",
+        "D:Memiliki program pengendalian hama",
+        "F:Bangunan terawat untuk mencegah masuknya hama",
+        "F:Lubang dan saluran yang memungkinkan masuknya hama tertutup",
+        "F:Jendela, pintu dan ventilasi dilapisi kasa kawat",
+        "F:Hewan (anjing, kucing) tidak berkeliaran di lingkungan dan dalam pabrik",
+        "F:Tempat sampah tertutup dan dari bahan tahan hama",
+        "Sarang hama segera dimusnahkan",
+        "D:Pembasmian hama (kimia, biologi, fisik) tidak mempengaruhi mutu dan keamanan produk",
+        "F:Limbah produksi tidak dibiarkan menumpuk dan segera ditangani",
+        "Limbah padat segera dikumpulkan untuk dikubur, dibakar atau diolah",
+        "D:Limbah cair diolah sebelum dialirkan ke luar pabrik/sungai",
+        "Limbah gas diatur dan diolah agar tidak mengganggu kesehatan dan lingkungan",
+      ],
+    ],
+    [
+      "Pengangkutan",
+      [
+        "F:Wadah dan alat pengangkutan didesain tidak mencemari produk",
+        "F:Wadah dan alat pengangkutan mudah dibersihkan dan didesinfeksi bila perlu",
+        "Produk dipisahkan dari bahan non-pangan selama pengangkutan",
+        "F:Wadah dan alat melindungi produk dari debu dan kotoran",
+        "Wadah dan alat mampu mempertahankan suhu, kelembaban dan kondisi penyimpanan",
+        "Wadah dan alat memudahkan pengecekan suhu, kelembaban dan kondisi lain",
+        "D:Wadah/alat yang juga mengangkut bahan lain dibersihkan dan didesinfeksi bila perlu",
+      ],
+    ],
+    [
+      "Dokumentasi dan Pencatatan",
+      [
+        "D:Dokumentasi proses produksi dan distribusi disimpan melebihi masa simpan produk",
+        "D:Catatan bahan masuk",
+        "D:Catatan proses produksi, jumlah dan tanggal produksi",
+        "D:Catatan distribusi produk",
+        "D:Catatan inspeksi dan pengujian",
+        "D:Catatan penarikan produk dan ketertelusuran bahan",
+        "D:Catatan penyimpanan",
+        "D:Catatan pembersihan dan sanitasi",
+        "D:Catatan kontrol hama",
+        "D:Catatan kesehatan karyawan",
+        "D:Catatan pelatihan",
+        "D:Catatan kalibrasi dan catatan penting lainnya",
+      ],
+    ],
+    [
+      "Pelatihan",
+      [
+        "D:Program pelatihan dasar higiene karyawan dan higiene pangan olahan",
+        "D:Program pelatihan faktor penurunan mutu dan kerusakan pangan (termasuk mikroba patogen dan pembusuk)",
+        "D:Program pelatihan faktor penyebab penyakit dan keracunan pangan",
+        "D:Program pelatihan cara produksi pangan olahan yang baik (penanganan, pengolahan, penyimpanan, pengemasan, pengangkutan)",
+        "D:Program pelatihan prinsip pembersihan dan sanitasi mesin/peralatan dan fasilitas",
+        "D:Program pelatihan penanganan bahan pembersih dan bahan kimia berbahaya",
+      ],
+    ],
+    [
+      "Penarikan Produk",
+      [
+        "D:Memiliki SOP penarikan produk dari peredaran",
+        "D:Masyarakat diberi informasi tentang kemungkinan beredarnya produk berbahaya",
+        "D:Produk yang ditarik diawasi sampai dimusnahkan atau dialihkan bukan untuk konsumsi manusia",
+        "D:Produksi produk yang terbukti berbahaya dihentikan sampai masalahnya diatasi",
+      ],
+    ],
+    [
+      "Pelaksanaan Pedoman",
+      [
+        "D:Perusahaan mendokumentasikan operasionalisasi program CPPOB",
+        "D:Manajemen bertanggung jawab atas sumber daya untuk menjamin penerapan CPPOB",
+        "D:Karyawan bertanggung jawab atas pelaksanaan CPPOB sesuai fungsi dan tugasnya",
+      ],
+    ],
+  ],
+};
+
+export const HALAL_GAP: GapTemplateData = {
+  code: "TMP-003",
+  service: "HALAL",
+  name: "Gap Analysis Halal (SJPH, UU 33/2014)",
+  description: "Gap Analysis berdasarkan Undang-Undang No. 33 Tahun 2014 tentang Jaminan Produk Halal (kriteria SJPH).",
+  answerOptions: [
+    { value: "Y", label: "Ya (Y)", category: "SESUAI" },
+    { value: "T", label: "Tidak (T)", category: "TIDAK_SESUAI" },
+    { value: "TR", label: "Tidak Relevan (TR)", category: "TIDAK_RELEVAN" },
+  ],
+  aspects: [
+    [
+      "A. Komitmen dan Tanggung Jawab",
+      [
+        "D:Pelaku usaha telah menetapkan kebijakan halal",
+        "Menyediakan SDM dan sarana prasarana yang mendukung Proses Produk Halal (PPH)",
+        "D:Mematuhi peraturan perundang-undangan tentang Penyelenggaraan Jaminan Produk Halal (JPH)",
+        "Menggunakan bahan halal dan melaksanakan PPH sesuai ketentuan",
+        "D:Kebijakan halal dipahami dan diterapkan oleh seluruh personel",
+        "D:Kebijakan disosialisasikan dan dikomunikasikan kepada seluruh pihak terkait (stakeholder)",
+        "Kebijakan halal dilaksanakan secara konsisten",
+        "Pimpinan puncak menjamin sumber daya untuk penyusunan, penerapan dan perbaikan berkelanjutan SJPH",
+        "D:Menetapkan dan melaporkan Penyelia Halal sesuai peraturan",
+        "Semua personel menjaga integritas JPH, termasuk pemasok, mitra dan distributor",
+        "D:Pembinaan SDM melalui pelatihan dan/atau peningkatan kompetensi di bidang halal",
+        "D:Penyelia halal mengikuti pelatihan dari BPJPH, Perguruan Tinggi dan/atau lembaga yang ditetapkan BPJPH",
+        "D:Personel yang terlibat dalam SJPH dilatih secara internal dan/atau eksternal",
+        "D:Memiliki dan menyimpan bukti pelaksanaan pelatihan",
+      ],
+    ],
+    [
+      "B. Bahan",
+      [
+        "D:Bahan bersertifikat halal, kecuali bahan yang dikecualikan sesuai peraturan",
+        "Bahan tidak berasal dari bahan haram",
+        "Bahan tidak dihasilkan dari fasilitas yang juga memproduksi produk dari babi/bahan haram (halal dedicated)",
+        "Bahan tidak bercampur dengan bahan haram atau najis",
+        "D:Bahan hewani dan turunannya berasal dari hewan halal sesuai syariat Islam",
+        "D:Bahan memenuhi persyaratan keamanan dan kesehatan",
+        "D:Penggunaan mikroba dan produk mikrobial sesuai ketentuan",
+        "D:Produk yang mengandung alkohol/etanol memenuhi persyaratan",
+        "D:Memiliki Sertifikat Halal untuk bahan yang diwajibkan",
+        "D:Memiliki dokumen pendukung (alur proses, komposisi, CoA, dll.) untuk bahan yang belum/dikecualikan dari wajib halal",
+        "D:Keabsahan dokumen pendukung terjamin (masa berlaku, lembaga penerbit, nomor sertifikat, kesesuaian)",
+        "D:Bahan dengan sertifikat halal luar negeri sudah teregistrasi di BPJPH",
+      ],
+    ],
+    [
+      "C. Proses Produk Halal (PPH)",
+      [
+        "F:Lokasi, tempat dan alat PPH terpisah dari proses produk tidak halal",
+        "F:Lokasi, tempat dan alat PPH bersih, higienis, bebas najis dan bahan tidak halal",
+        "F:Lokasi penyembelihan hewan halal terpisah dari hewan tidak halal",
+        "F:Tempat dan alat dipisahkan untuk penyembelihan, pengolahan, penyimpanan, pengemasan, distribusi, penjualan dan penyajian",
+        "F:Memenuhi ketentuan lokasi penyembelihan halal",
+        "F:Tempat penyembelihan halal dan tidak halal dipisahkan (penampungan, penyembelihan, pengulitan, jeroan, pelayuan, karkas, pendinginan, limbah)",
+        "F:Alat penyembelihan memenuhi persyaratan",
+        "F:Tempat pengolahan produk halal dan tidak halal dipisahkan",
+        "F:Alat pengolahan produk halal dan tidak halal dipisahkan",
+        "F:Tempat dan alat penyimpanan produk halal dan tidak halal dipisahkan",
+        "F:Tempat dan alat pengemasan produk halal dan tidak halal dipisahkan",
+        "F:Tempat dan alat pendistribusian produk halal dan tidak halal dipisahkan",
+        "F:Tempat dan alat penjualan produk halal dan tidak halal dipisahkan",
+        "F:Tempat dan alat penyajian produk halal dan tidak halal dipisahkan",
+        "Distribusi, penjualan dan penyajian produk segar asal hewan halal dan tidak halal dipisahkan",
+        "D:Distribusi bersama produk olahan halal dan tidak halal menjamin tidak ada kontaminasi silang (dengan surat pernyataan)",
+        "Penjualan dan penyajian produk hewan segar, olahan hewani dan olahan non-hewani halal/tidak halal dipisahkan",
+        "D:Pendistribusian, penjualan dan penyajian sesuai peraturan perundang-undangan",
+        "D:Memiliki dan menerapkan prosedur PPH tertulis sesuai ruang lingkup SJPH",
+        "D:Prosedur bahan: bahan baru, pembelian, pemastian bebas najis, pemeriksaan kedatangan, penyimpanan, transportasi",
+        "D:Prosedur PPH: fasilitas bebas najis, penyucian fasilitas sesuai syariat, proses produksi, tanggal produksi, peluncuran produk, pemingsanan & penyembelihan hewan",
+        "D:Prosedur produk: ketertelusuran, produk tidak memenuhi kriteria, penarikan, formulasi/pengembangan produk baru, display, ketentuan pengunjung, penentuan menu",
+        "D:Prosedur PPH disosialisasikan ke semua pihak terkait",
+        "D:Bukti sosialisasi prosedur didokumentasikan",
+        "D:Prosedur pencucian najis yang masuk jalur produksi halal sesuai syariat Islam",
+        "D:Menyiapkan dokumen alur proses produksi",
+      ],
+    ],
+    [
+      "D. Produk",
+      [
+        "Produk dari bahan halal, diproses sesuai syariat, dengan peralatan, pengemasan, penyimpanan dan distribusi yang tidak terkontaminasi",
+        "F:Produk dipisahkan secara fisik dari produk/materi tidak halal selama persiapan, pemrosesan, pengemasan, penyimpanan dan pengangkutan",
+        "Nama produk tidak bertentangan dengan syariat Islam, etika dan kepatutan",
+        "Bentuk produk/label tidak menyerupai babi/anjing dan tidak erotis, vulgar atau pornografi",
+        "Produk tidak memiliki profil sensori yang mengarah ke produk haram",
+        "D:Produk aman untuk dikonsumsi",
+        "D:Bahan pengemas tidak terbuat dari atau mengandung bahan tidak halal",
+        "Produk dikemas sesuai isinya; produk repacked/relabeled memiliki Sertifikat Halal",
+        "F:Kemasan karkas bersih, sehat, tidak berbau dan tidak mempengaruhi kualitas daging",
+        "Desain kemasan, tanda, simbol, logo, nama dan gambar tidak bertentangan dengan syariat dan kepatutan",
+        "F:Label Halal dicantumkan pada kemasan, bagian tertentu, atau tempat tertentu produk yang bersertifikat",
+        "F:Label Halal mudah dilihat dan dibaca, tidak mudah dihapus, dilepas atau dirusak (dengan pengecualian yang diatur)",
+        "D:Identifikasi produk yang disimpan (tanggal masuk, lokasi, kode, barcode, tanggal produksi, dll.)",
+        "D:Bahan dengan kode sama mempunyai status halal yang sama (bila menerapkan pengkodean)",
+        "D:Ketertelusuran informasi asal bahan di setiap kegiatan terjamin",
+        "D:Produk yang tidak memenuhi kriteria halal ditangani sesuai ketentuan",
+        "D:Produk tidak memenuhi kriteria tidak dijual ke konsumen yang mensyaratkan halal; ditarik, tidak di-rework/diklaim halal, atau dimusnahkan",
+      ],
+    ],
+    [
+      "E. Pemantauan dan Evaluasi",
+      [
+        "D:Audit internal minimal setahun sekali untuk memantau penerapan SJPH",
+        "D:Kaji ulang manajemen untuk mengevaluasi penerapan SJPH",
+        "D:Memiliki prosedur audit internal dan kaji ulang manajemen",
+        "D:Memelihara bukti pelaksanaan audit internal dan kaji ulang manajemen",
+        "D:Melaporkan hasil audit internal kepada BPJPH",
+        "D:Melaporkan daftar komposisi bahan dan PPH setiap 6 bulan kepada BPJPH",
+      ],
+    ],
+  ],
+};
+
+export const GAP_TEMPLATES = [HACCP_GAP, CPPOB_GAP, HALAL_GAP];

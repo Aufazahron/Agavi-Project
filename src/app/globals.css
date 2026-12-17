@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+/* Design token dari Figma AGAVI */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #17352b;
+  --color-body: #2f4a40;
+  --color-muted: #6b7f77;
+  --color-line: #e3eae6;
+  --color-canvas: #f4f7f5;
+  --color-panel: #ffffff;
+
+  --color-sidebar: #1b3a2f;
+  --color-sidebar-active: #2a4f42;
+  --color-sidebar-text: #c9d8d1;
+
+  --color-brand: #1e7a5a;
+  --color-brand-dark: #17664a;
+  --color-brand-soft: #e6f4ec;
+  --color-brand-text: #1e6b47;
+
+  --color-warn: #9a5b13;
+  --color-warn-soft: #fff1df;
+  --color-danger: #b42318;
+  --color-danger-soft: #fdecea;
+  --color-info: #2b6a9a;
+  --color-info-soft: #e8f1f8;
+  --color-neutral-soft: #edf1ef;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-body);
+  font-family: var(--font-sans);
+}
+
+/* Tampilan cetak (laporan hasil Gap Analysis) */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+  .print-full {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+}

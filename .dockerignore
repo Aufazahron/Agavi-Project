@@ -1,0 +1,12 @@
+node_modules
+.next
+uploads
+.env
+.env.*
+!.env.example
+*.log
+.git
+.claude
+.agents
+.windsurf
+src/generated

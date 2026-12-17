@@ -1,0 +1,265 @@
+[
+  {
+    "code": "CPKB",
+    "name": "CPKB BPOM Kosmetika",
+    "estimateMonths": 4,
+    "estimateNote": "4 bulan (SPA CPKB dan CPKB), 2 bulan (denah), tidak menerima pendaftaran jasa pendaftaran NA (dilakukan oleh PJT)",
+    "intakeQuestions": [
+      "Nama PIC",
+      "Nama perusahaan/industri kosmetik",
+      "Alamat perusahan/industri kosmetik",
+      "Apakah sudah memiliki NIB yang tersinkronisasi OSS?",
+      "Produk yang diproduksi/dipasarkan",
+      "Jenis Sediaan produk kosmetik (cair, semi padat, padat) yang akan didaftarkan",
+      "Ketersediaan PJT/Penanggung Jawab Teknis (Sudah ada/belum ada)",
+      "Denah Fasilitas Kosmetik (Sudah disetujui BPOM/belum ada)",
+      "Kebutuhan pendampingan",
+      "Sertifikasi yang sudah dimiliki, seperti SPA CPKB atau CPKB (Jika Ada)",
+      "Sertifikasi yang ingin dimiliki"
+    ]
+  },
+  {
+    "code": "CPPOB",
+    "name": "CPPOB-BPOM",
+    "estimateMonths": 3,
+    "estimateNote": "3 bulan (CPPOB diluar pendaftaran NIE)",
+    "intakeQuestions": [
+      "Nama PIC",
+      "Nama perusahaan",
+      "Alamat perusahan",
+      "Apakah sudah memiliki NIB yang tersinkronisasi OSS?",
+      "Apakah sudah memiliki sertifikat CPPOB sebelunya?",
+      "Produk yang diproduksi/dipasarkan (termasuk berapa varian)",
+      "Sudah memiliki area produksi yang terpisah dengan dapur rumah tangga?",
+      "Sudah pernah produksi sebelumnya? produk sudah pernah dijual?",
+      "Berapa orang total karyawan yang saat ini dimiliki?",
+      "Sudah pernah uji lab produk? Uji apa saja jika sudah",
+      "Kebutuhan pendampingan",
+      "Sertifikasi yang sudah dimiliki sebelumnya (jika ada)",
+      "Sertifikasi yang ingin dimiliki"
+    ]
+  },
+  {
+    "code": "HACCP",
+    "name": "HACCP",
+    "estimateMonths": 3,
+    "estimateNote": "3 bulan",
+    "intakeQuestions": [
+      "Nama PIC",
+      "Nama perusahaan",
+      "Alamat perusahan",
+      "Apakah sudah memiliki NIB yang tersinkronisasi OSS?",
+      "Sudah punya BPOM dan Halal?",
+      "Sudah punya dokumen SOP dan formulir operasional?",
+      "Sudah pernah berpengalaman membuat HACCP plan?",
+      "Produk yang diproduksi/dipasarkan (termasuk berapa varian)",
+      "Sudah pernah produksi sebelumnya? produk sudah pernah dijual?",
+      "Berapa orang total karyawan yang saat ini dimiliki?",
+      "Sudah pernah uji lab produk? Uji apa saja jika sudah",
+      "Sudah pernah ada karyawan yang training atau ikut seminar tentang HACCP?",
+      "Kebutuhan pendampingan",
+      "Sertifikasi yang ingin dimiliki"
+    ]
+  },
+  {
+    "code": "ISO22000",
+    "name": "ISO 22000",
+    "estimateMonths": 4,
+    "estimateNote": "4 bulan",
+    "intakeQuestions": [
+      "Nama PIC",
+      "Nama perusahaan",
+      "Alamat perusahan",
+      "Apakah sudah memiliki NIB yang tersinkronisasi OSS?",
+      "Sudah punya BPOM dan Halal?",
+      "Sudah pernah sertifikasi HACCP?",
+      "Sudah punya dokumen SOP dan formulir operasional?",
+      "Produk yang diproduksi/dipasarkan (termasuk berapa varian)",
+      "Sudah pernah produksi sebelumnya? produk sudah pernah dijual?",
+      "Berapa orang total karyawan yang saat ini dimiliki?",
+      "Sudah pernah uji lab produk? Uji apa saja jika sudah",
+      "Sudah pernah ada karyawan yang training atau ikut seminar tentang ISO 22000?",
+      "Kebutuhan pendampingan",
+      "Sertifikasi yang ingin dimiliki"
+    ]
+  },
+  {
+    "code": "ISO9001",
+    "name": "ISO 9001",
+    "estimateMonths": 3,
+    "estimateNote": "3 bulan",
+    "intakeQuestions": [
+      "Nama PIC",
+      "Nama perusahaan",
+      "Alamat perusahan",
+      "Apakah sudah memiliki NIB yang tersinkronisasi OSS?",
+      "Sudah punya sertifikasi mutu apa saja?",
+      "Sudah punya dokumen SOP operasional?",
+      "Sudah pernah melakukan survey kepuasan pelanggan?",
+      "Produk/jasa yang diproduksi/dipasarkan (termasuk berapa varian)",
+      "Apakah usaha sudah berjalan? Sudah berapa tahun berjalan?",
+      "Berapa orang total karyawan yang saat ini dimiliki?",
+      "Sudah pernah ada karyawan yang training atau ikut seminar tentang ISO 9001?",
+      "Sudah pernah uji lab produk? Uji apa saja jika sudah",
+      "Kebutuhan pendampingan",
+      "Sertifikasi yang ingin dimiliki"
+    ]
+  },
+  {
+    "code": "FSSC22000",
+    "name": "FSSC 22000",
+    "estimateMonths": 5,
+    "estimateNote": "5 bulan",
+    "intakeQuestions": [
+      "Nama PIC",
+      "Nama perusahaan",
+      "Alamat perusahan",
+      "Apakah sudah memiliki NIB yang tersinkronisasi OSS?",
+      "Sudah punya BPOM dan Halal?",
+      "Sudah pernah sertifikasi HACCP?",
+      "Sudah pernah sertifikasi ISO 22000?",
+      "Sudah punya dokumen SOP dan formulir operasional?",
+      "Produk yang diproduksi/dipasarkan (termasuk berapa varian)",
+      "Sudah pernah produksi sebelumnya? produk sudah pernah dijual?",
+      "Berapa orang total karyawan yang saat ini dimiliki?",
+      "Sudah pernah uji lab produk? Uji apa saja jika sudah",
+      "Sudah pernah ada karyawan yang training atau ikut seminar tentang FSSC 22000?",
+      "Kebutuhan pendampingan",
+      "Sertifikasi yang ingin dimiliki"
+    ]
+  },
+  {
+    "code": "HALAL",
+    "name": "Halal",
+    "estimateMonths": 3,
+    "estimateNote": "3 bulan",
+    "intakeQuestions": [
+      "Nama PIC",
+      "Nama perusahaan",
+      "Alamat perusahan",
+      "Apakah sudah memiliki NIB yang tersinkronisasi OSS?",
+      "Sudah punya BPOM?",
+      "Sudah memiliki penyelia halal?",
+      "Sudah pernah memiliki akun di SIHALAL?",
+      "Sudah pernah berpengalaman mengajukan sertifikasi halal sebelumnya?",
+      "Sudah punya dokumen SOP dan formulir operasional?",
+      "Produk yang diproduksi/dipasarkan (termasuk berapa varian)",
+      "Sudah pernah produksi sebelumnya? produk sudah pernah dijual?",
+      "Berapa orang total karyawan yang saat ini dimiliki?",
+      "Sudah pernah uji lab produk? Uji apa saja jika sudah",
+      "Sudah pernah training atau ikut seminar halal sebelumnya?",
+      "Kebutuhan pendampingan",
+      "Sertifikasi yang ingin dimiliki"
+    ]
+  },
+  {
+    "code": "SNI",
+    "name": "SNI",
+    "estimateMonths": 3,
+    "estimateNote": "3 bulan",
+    "intakeQuestions": [
+      "Nama PIC",
+      "Nama perusahaan",
+      "Apakah sudah memiliki NIB yang tersinkronisasi OSS?",
+      "Sudah punya sistem manajemen mutu (khusus untuk industri makanan), jika punya apa saja",
+      "Sudah punya ISO 9001? (khusus untuk industri non-food)",
+      "Pabrik berada di dalam atau diluar negeri? Tuliskan alamat lengkap pabrik dan office",
+      "Produk yang diproduksi/dipasarkan (termasuk berapa varian)",
+      "Sudah pernah cek apakah produknya termasuk wajib SNI atau tidak?",
+      "Sudah memiliki perjanjian kerjasama dengan pabrik yang memproduksi? (khusus bagi yang makloon)",
+      "Berapa orang total karyawan yang saat ini dimiliki?",
+      "Sudah pernah uji lab produk? Uji apa saja jika sudah",
+      "Kebutuhan pendampingan",
+      "Sertifikasi yang ingin dimiliki"
+    ]
+  },
+  {
+    "code": "AGRONOMI",
+    "name": "Agronomi",
+    "estimateMonths": 6,
+    "estimateNote": "6 bulan (tergantung periode panen tanaman)",
+    "intakeQuestions": [
+      "Nama Perusahaan/Organisasi",
+      "Nama Pemilik",
+      "Alamat Kebun",
+      "Jenis Tanaman atau Produk yang Dikelola",
+      "Luas Area yang Dikelola",
+      "Apakah sudah memiliki tim agronomi atau team lapangan",
+      "Apa Tujuan Utama Klien dengan Menggunakan Layanan Kami",
+      "Apa Masalah atau Tantangan yang Dihadapi oleh Klien",
+      "Solusi atau Pendekatan yang Telah Dicoba Sebelumnya",
+      "Infrastruktur atau Teknologi yang Klien Gunakan dalam Kegiatan Agronomi"
+    ]
+  },
+  {
+    "code": "LAYOUT",
+    "name": "Layouting & Perancangan Pabrik",
+    "estimateMonths": 2,
+    "estimateNote": "2 - 4 Bulan",
+    "intakeQuestions": [
+      "Nama PIC",
+      "Nama Perusahaan",
+      "Alamat Perusahaan",
+      "Alamat Pabrik/Lokasi Pembangunan (jika sama tulis idem)",
+      "Produk yang diproduksi",
+      "Ruang lingkup Produksi",
+      "Status Lahan: Sewa/Kepemilikan",
+      "Luas Lahan",
+      "Status Bangunan: Renovasi/Bangun dari awal",
+      "Luas Bangunan/rencana",
+      "Status Peruntukan Lahan/Bangunan?",
+      "Link Gmaps Lokasi",
+      "Sertifikasi/Regulasi yang ingin diterapkan",
+      "Layanan yang diharapkan (termasuk layanan arsitek/tidak)"
+    ]
+  },
+  {
+    "code": "RND",
+    "name": "R&D",
+    "estimateMonths": null,
+    "estimateNote": null,
+    "intakeQuestions": []
+  },
+  {
+    "code": "TRAINING",
+    "name": "Training",
+    "estimateMonths": null,
+    "estimateNote": null,
+    "intakeQuestions": [
+      "Nama Instansi",
+      "Topik training",
+      "Approximate jumlah peserta",
+      "Target peserta",
+      "Durasi training: contoh: 1/2 hari, online/offline",
+      "Lokasi pelaksanaan training jika offline",
+      "Estimasi tanggal pelaksanaan training",
+      "3 objectives/tujuan dari training yang ingin dicapai",
+      "3 issue yang saat ini sering dihadapi peserta"
+    ]
+  },
+  {
+    "code": "PSAT",
+    "name": "PSAT PD / PDUK",
+    "estimateMonths": null,
+    "estimateNote": null,
+    "intakeQuestions": [
+      "Nama PIC",
+      "Nama perusahaan",
+      "Alamat perusahan",
+      "Apakah sudah memiliki NIB yang tersinkronisasi OSS?",
+      "Produk yang diproduksi/dipasarkan (termasuk berapa varian/grade produk)",
+      "apakah ada klaim organik/mutu/gizi/kesehatan? jika iya, apakah suda ada sertifikat pengujiannya?",
+      "Sudah memiliki area produksi yang terpisah dengan dapur rumah tangga?",
+      "Apakah sudah punya Sertifikat Penerapan Penanganan yang Baik Pangan Segar Asal Tumbuhan (SPPB-PSAT)?",
+      "Sudah pernah produksi sebelumnya? produk sudah pernah dijual?",
+      "Berapa orang total karyawan yang saat ini dimiliki?",
+      "Produk yang diajukan dalam kondisi utuh, dikupas, dipotong, dicuci, dikemas, atau melalui proses penanganan lainnya?",
+      "Bagaimana alur proses penanganan produk dari bahan datang hingga produk dipasarkan?",
+      "Apakah tersedia area khusus untuk penerimaan, sortasi, penanganan, pengemasan, dan penyimpanan produk?",
+      "Apa sumber air yang digunakan untuk pencucian produk dan sanitasi? Apakah sudah pernah dilakukan pengujian air",
+      "Bagaimana kondisi penyimpanan dan transportasi produk?",
+      "Apakah sudah memiliki SOP penanganan, pembersihan dan sanitasi, pengendalian hama, serta pencatatan kegiatan?",
+      "Produk dipasarkan dalam wilayah lokal, antarkota, atau melalui marketplace/distributor?"
+    ]
+  }
+]

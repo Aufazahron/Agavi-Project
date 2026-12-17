@@ -1,0 +1,50 @@
+# Dua container: app (Next.js = frontend + backend) dan db (PostgreSQL).
+# Jalankan semuanya:        docker compose up --build
+# Hanya database (dev):      docker compose up -d db   lalu   npm run dev
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://agavi:agavi@db:5432/agavi
+      BETTER_AUTH_URL: ${APP_URL:-http://localhost:3000}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?isi BETTER_AUTH_SECRET di .env}
+      UPLOAD_DIR: /app/uploads
+      MAX_FILE_MB: ${MAX_FILE_MB:-20}
+      MAX_VIDEO_MB: ${MAX_VIDEO_MB:-1024}
+      TESTIMONI_URL: ${TESTIMONI_URL:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-AGAVI <no-reply@agavi.local>}
+      SEED_DEMO: ${SEED_DEMO:-true}
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: agavi
+      POSTGRES_PASSWORD: agavi
+      POSTGRES_DB: agavi
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agavi -d agavi"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  uploads:
+  pgdata:

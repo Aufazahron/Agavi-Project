@@ -1,0 +1,536 @@
+// Skema database AGAVI: Gap Analysis -> Proyek Pendampingan -> Penutupan.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- Enum ----------
+
+enum Role {
+  ADMIN
+  KONSULTAN
+  CLIENT
+}
+
+enum UserStatus {
+  INVITED
+  ACTIVE
+  INACTIVE
+}
+
+enum TemplateKind {
+  GAP
+  PENDAMPINGAN
+}
+
+enum TemplateStatus {
+  DRAFT
+  AKTIF
+  ARSIP
+}
+
+enum Priority {
+  TINGGI
+  SEDANG
+  RENDAH
+}
+
+enum AssessmentMethod {
+  REMOTE
+  SITE_VISIT
+}
+
+enum AssessmentStatus {
+  DRAFT
+  PENGISIAN
+  MENUNGGU_REVIEW
+  PERLU_KLARIFIKASI
+  SELESAI_DITINJAU
+  TERBIT
+}
+
+enum AssessmentItemStatus {
+  BELUM_DIISI
+  TERISI
+  PERLU_KLARIFIKASI
+  DITINJAU
+}
+
+enum FollowUp {
+  BELUM
+  LANJUT
+  TUNDA
+}
+
+enum ProjectStatus {
+  PERSIAPAN
+  BERJALAN
+  DITUNDA
+  FINALISASI
+  SELESAI
+}
+
+enum TaskStatus {
+  BELUM_DIKIRIM
+  DRAFT
+  MENUNGGU_REVIEW
+  PERLU_REVISI
+  ACC
+}
+
+enum EvidenceKind {
+  FILE
+  LINK
+}
+
+enum ApprovalType {
+  PENUTUPAN
+  PERUBAHAN_STATUS
+}
+
+enum ApprovalStatus {
+  MENUNGGU
+  DISETUJUI
+  DITOLAK
+}
+
+enum ReportStatus {
+  MENUNGGU_KLIEN
+  DISETUJUI_KLIEN
+  DITANGGAPI
+  DIGANTI
+}
+
+// ---------- Auth (format tabel mengikuti Better Auth) ----------
+
+model User {
+  id            String     @id
+  name          String
+  email         String     @unique
+  emailVerified Boolean    @default(false)
+  image         String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  role          Role       @default(CLIENT)
+  status        UserStatus @default(INVITED)
+  phone         String?
+  title         String?
+  companyId     String?
+  company       Company?   @relation(fields: [companyId], references: [id])
+
+  sessions      Session[]
+  accounts      Account[]
+  invites       InviteToken[]
+  memberships   ProjectMember[]
+  assessments   Assessment[]   @relation("AssessmentConsultant")
+  notifications Notification[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+/// Tautan aktivasi akun: Admin membuat akun, pengguna membuat password sendiri.
+model InviteToken {
+  token     String    @id
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+}
+
+// ---------- Master data ----------
+
+/// Nomor urut kode (COMP-001, GA-001, PRJ-001, ...).
+model Counter {
+  key   String @id
+  value Int    @default(0)
+}
+
+model Company {
+  id                 String    @id @default(cuid())
+  code               String    @unique
+  name               String
+  nib                String?
+  scale              String?
+  businessType       String?
+  address            String?
+  picName            String?
+  picPhone           String?
+  picEmail           String?
+  /// Ruang lingkup kegiatan: penerimaan bahan, penyimpanan, produksi, pengemasan, distribusi, ...
+  scopes             String[]
+  facilityNote       String?
+  /// Jawaban form chat awal (pertanyaan per layanan dari Excel).
+  intake             Json?
+  profileCompletedAt DateTime?
+  active             Boolean   @default(true)
+  createdAt          DateTime  @default(now())
+
+  users       User[]
+  assessments Assessment[]
+  projects    Project[]
+}
+
+model Service {
+  id              String   @id @default(cuid())
+  code            String   @unique
+  name            String
+  /// Periode tercepat pelaksanaan (bulan), dari Excel estimasi.
+  estimateMonths  Int?
+  estimateNote    String?
+  intakeQuestions String[]
+  active          Boolean  @default(true)
+
+  templates   Template[]
+  assessments Assessment[]
+  projects    Project[]
+}
+
+model Template {
+  id            String         @id @default(cuid())
+  code          String         @unique
+  name          String
+  kind          TemplateKind
+  serviceId     String
+  service       Service        @relation(fields: [serviceId], references: [id])
+  description   String?
+  status        TemplateStatus @default(AKTIF)
+  /// Untuk GAP: [{ value, label, category: SESUAI | TIDAK_SESUAI | TIDAK_RELEVAN }]
+  answerOptions Json?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  aspects     TemplateAspect[]
+  assessments Assessment[]
+}
+
+model TemplateAspect {
+  id         String         @id @default(cuid())
+  templateId String
+  template   Template       @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  name       String
+  order      Int
+  items      TemplateItem[]
+}
+
+model TemplateItem {
+  id              String         @id @default(cuid())
+  aspectId        String
+  aspect          TemplateAspect @relation(fields: [aspectId], references: [id], onDelete: Cascade)
+  code            String
+  title           String
+  guidance        String?
+  /// FOTO, VIDEO, DOKUMEN, DIAGRAM, LINK
+  evidenceTypes   String[]
+  mandatory       Boolean        @default(true)
+  defaultPriority Priority       @default(SEDANG)
+  /// Tenggat relatif dari tanggal mulai proyek (hari).
+  dueOffsetDays   Int?
+  order           Int
+}
+
+// ---------- Fase A: Gap Analysis ----------
+
+model Assessment {
+  id            String           @id @default(cuid())
+  code          String           @unique
+  companyId     String
+  company       Company          @relation(fields: [companyId], references: [id])
+  templateId    String
+  template      Template         @relation(fields: [templateId], references: [id])
+  serviceId     String
+  service       Service          @relation(fields: [serviceId], references: [id])
+  consultantId  String
+  consultant    User             @relation("AssessmentConsultant", fields: [consultantId], references: [id])
+  method        AssessmentMethod @default(REMOTE)
+  status        AssessmentStatus @default(PENGISIAN)
+  targetDate    DateTime?
+  answerOptions Json
+  submittedAt   DateTime?
+  publishedAt   DateTime?
+  summary       String?
+  followUp      FollowUp         @default(BELUM)
+  createdById   String
+  createdAt     DateTime         @default(now())
+
+  items    AssessmentItem[]
+  projects Project[]
+}
+
+model AssessmentItem {
+  id                String               @id @default(cuid())
+  assessmentId      String
+  assessment        Assessment           @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  aspect            String
+  code              String
+  title             String
+  guidance          String?
+  evidenceTypes     String[]
+  order             Int
+  status            AssessmentItemStatus @default(BELUM_DIISI)
+  /// Jawaban pengisi (klien atau konsultan saat site visit).
+  answer            String?
+  note              String?
+  filledById        String?
+  filledAt          DateTime?
+  /// Hasil akhir dari konsultan (nilai opsi jawaban).
+  finalAnswer       String?
+  reviewNote        String?
+  clarificationNote String?
+  reviewedById      String?
+  reviewedAt        DateTime?
+
+  submissions    Submission[]
+  draftEvidences Evidence[]   @relation("DraftItemEvidence")
+  tasks          Task[]
+}
+
+// ---------- Fase B: Proyek Pendampingan ----------
+
+model Project {
+  id           String        @id @default(cuid())
+  code         String        @unique
+  name         String
+  companyId    String
+  company      Company       @relation(fields: [companyId], references: [id])
+  serviceId    String
+  service      Service       @relation(fields: [serviceId], references: [id])
+  assessmentId String?
+  assessment   Assessment?   @relation(fields: [assessmentId], references: [id])
+  status       ProjectStatus @default(PERSIAPAN)
+  startDate    DateTime
+  targetDate   DateTime
+  completedAt  DateTime?
+  createdById  String
+  createdAt    DateTime      @default(now())
+
+  members   ProjectMember[]
+  tasks     Task[]
+  notes     InternalNote[]
+  approvals ApprovalRequest[]
+  reports   FinalReport[]
+}
+
+model ProjectMember {
+  projectId String
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User    @relation(fields: [userId], references: [id])
+  isLead    Boolean @default(false)
+
+  @@id([projectId, userId])
+}
+
+model Task {
+  id            String          @id @default(cuid())
+  projectId     String
+  project       Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  code          String
+  title         String
+  instructions  String?
+  aspect        String?
+  priority      Priority        @default(SEDANG)
+  dueDate       DateTime?
+  picUserId     String?
+  status        TaskStatus      @default(BELUM_DIKIRIM)
+  /// false = tidak berlaku, dikeluarkan dari hitungan progress.
+  applicable    Boolean         @default(true)
+  evidenceTypes String[]
+  draftNote     String?
+  order         Int
+  sourceItemId  String?
+  sourceItem    AssessmentItem? @relation(fields: [sourceItemId], references: [id])
+  createdAt     DateTime        @default(now())
+
+  submissions    Submission[]
+  draftEvidences Evidence[]   @relation("DraftTaskEvidence")
+
+  @@unique([projectId, code])
+}
+
+/// Satu kiriman bukti (versi) untuk tugas proyek atau item Gap Analysis, beserta keputusan review-nya.
+model Submission {
+  id               String          @id @default(cuid())
+  version          Int
+  taskId           String?
+  task             Task?           @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  assessmentItemId String?
+  assessmentItem   AssessmentItem? @relation(fields: [assessmentItemId], references: [id], onDelete: Cascade)
+  answer           String?
+  note             String?
+  submittedById    String
+  submittedAt      DateTime        @default(now())
+  /// ACC | PERLU_REVISI | PERLU_KLARIFIKASI | DITINJAU
+  decision         String?
+  reviewNote       String?
+  revisionDueDate  DateTime?
+  reviewedById     String?
+  reviewedAt       DateTime?
+
+  evidences Evidence[]
+
+  @@index([taskId])
+  @@index([assessmentItemId])
+}
+
+model Evidence {
+  id           String          @id @default(cuid())
+  kind         EvidenceKind
+  name         String
+  url          String?
+  storageKey   String?
+  mime         String?
+  size         Int?
+  uploadedById String
+  createdAt    DateTime        @default(now())
+  submissionId String?
+  submission   Submission?     @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  draftTaskId  String?
+  draftTask    Task?           @relation("DraftTaskEvidence", fields: [draftTaskId], references: [id], onDelete: Cascade)
+  draftItemId  String?
+  draftItem    AssessmentItem? @relation("DraftItemEvidence", fields: [draftItemId], references: [id], onDelete: Cascade)
+}
+
+model InternalNote {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  authorId  String
+  title     String
+  body      String
+  createdAt DateTime @default(now())
+}
+
+model ApprovalRequest {
+  id            String         @id @default(cuid())
+  code          String         @unique
+  projectId     String
+  project       Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  type          ApprovalType
+  /// PERUBAHAN_STATUS: { from, to }
+  payload       Json?
+  note          String?
+  status        ApprovalStatus @default(MENUNGGU)
+  requestedById String
+  decidedById   String?
+  decisionNote  String?
+  createdAt     DateTime       @default(now())
+  decidedAt     DateTime?
+}
+
+// ---------- Fase C: Penutupan ----------
+
+model FinalReport {
+  id                String           @id @default(cuid())
+  projectId         String
+  project           Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  version           Int
+  fileName          String
+  storageKey        String
+  size              Int
+  completionDate    DateTime
+  coverNote         String?
+  status            ReportStatus     @default(MENUNGGU_KLIEN)
+  uploadedById      String
+  createdAt         DateTime         @default(now())
+  clientDecidedById String?
+  clientDecidedAt   DateTime?
+  responses         ClientResponse[]
+}
+
+model ClientResponse {
+  id        String      @id @default(cuid())
+  reportId  String
+  report    FinalReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  category  String
+  body      String
+  authorId  String
+  createdAt DateTime    @default(now())
+}
+
+// ---------- Notifikasi & riwayat ----------
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// TINDAKAN | UPDATE | INFO
+  type      String    @default("UPDATE")
+  title     String
+  message   String
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+}
+
+model ActivityLog {
+  id           String   @id @default(cuid())
+  actorId      String?
+  companyId    String?
+  projectId    String?
+  assessmentId String?
+  /// Kode objek yang ditampilkan, mis. PRJ-001 / TASK-003
+  ref          String?
+  action       String
+  before       Json?
+  after        Json?
+  createdAt    DateTime @default(now())
+
+  @@index([companyId])
+  @@index([projectId])
+  @@index([assessmentId])
+}
